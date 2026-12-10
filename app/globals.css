@@ -89,3 +89,27 @@
     transparent 1px 3px
   );
 }
+
+/* Home intro (§3.1). Shown only when the inline script sets <html data-intro="play">. */
+.intro {
+  display: none;
+}
+html[data-intro="play"] {
+  overflow: hidden;
+}
+html[data-intro="play"] .intro {
+  display: flex;
+}
+/* While it plays, the page behind is out of the tab order and the accessibility tree. */
+html[data-intro="play"] body > :not(main),
+html[data-intro="play"] main > :not(.intro) {
+  visibility: hidden;
+}
+html[data-intro-ready] .intro-static {
+  display: none;
+}
+.intro-flood {
+  background: radial-gradient(60% 50% at 50% 50%, rgb(229 56 59 / 0.22), transparent 70%);
+  opacity: var(--flood, 0);
+  transition: opacity 400ms ease-out;
+}

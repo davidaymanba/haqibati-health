@@ -40,7 +40,14 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const t = await getTranslations("Common");
 
   return (
-    <html lang={locale} dir={getDirection(locale)} className={fontVariables}>
+    // suppressHydrationWarning: the home intro's inline script sets data-intro on <html> before
+    // hydration (one level only; children are still checked).
+    <html
+      lang={locale}
+      dir={getDirection(locale)}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
       <body
         className={`${locale === "ar" ? "font-arabic" : "font-sans"} flex min-h-dvh flex-col bg-background text-foreground`}
       >
@@ -54,7 +61,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           <MotionProvider>
             <HeartbeatProvider>
               <SiteHeader />
-              <main id="main" className="flex-1">
+              <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
                 {children}
               </main>
               <SiteFooter />

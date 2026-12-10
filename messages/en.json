@@ -9,11 +9,90 @@
     "homeLink": "Home"
   },
   "Home": {
-    "title": "You have 4 minutes… begin.",
-    "tokensHeading": "Design tokens",
-    "typeHeading": "Typography",
-    "typeSample": "The CPR rhythm is 100 to 120 compressions per minute.",
-    "vitalsHeading": "Vital signs"
+    "metaTitle": "Resuscitation course kits and health-training consultations",
+    "metaDescription": "Ready-made file kits for organizing BLS, ACLS, PALS and other courses in line with AHA and SHA guidelines, one-to-one consultations, and practice material for exam preparation.",
+    "hero": {
+      "eyebrow": "RESUSCITATION TRAINING",
+      "title": "Everything you need to run a resuscitation course, in one kit",
+      "body": "Ready-made file kits for instructors and training centers: slides, forms, checklists and records, in line with AHA and SHA guidelines. Plus one-to-one consultations and practice material for exam preparation.",
+      "ctaShop": "Browse kits",
+      "ctaConsult": "Book a consultation"
+    },
+    "services": {
+      "eyebrow": "SERVICES",
+      "title": "What we offer",
+      "kits": {
+        "title": "Course-organizing kits",
+        "body": "Ready-made files for resuscitation courses, for providers and instructors, in two families: AHA and SHA."
+      },
+      "consultation": {
+        "title": "One-to-one consultation",
+        "body": "A 60-minute online session to discuss organizing your courses or your training center."
+      },
+      "questions": {
+        "title": "Exam preparation",
+        "body": "A free BLS practice quiz and a practice-question file written by Ali Aldakheel."
+      },
+      "videos": {
+        "title": "Training videos",
+        "body": "A HeartCode preparation video and an instructor-preparation video."
+      },
+      "jadah": {
+        "title": "Jadah",
+        "body": "Packages for auditing the ownership of digital projects."
+      }
+    },
+    "cpr": {
+      "eyebrow": "TRY IT",
+      "title": "Try it with your hands",
+      "intro": "Press to the rhythm of CPR. The right rate is 100 to 120 compressions per minute."
+    },
+    "vitals": {
+      "eyebrow": "VITALS",
+      "title": "Vital signs"
+    },
+    "featured": {
+      "eyebrow": "KITS",
+      "title": "Selected kits",
+      "viewAll": "All products"
+    },
+    "how": {
+      "eyebrow": "HOW IT WORKS",
+      "title": "How it works",
+      "steps": {
+        "choose": {
+          "title": "Choose a kit",
+          "body": "See what is inside each kit before you buy."
+        },
+        "pay": {
+          "title": "Pay online",
+          "body": "Secure payment through an online payment gateway."
+        },
+        "download": {
+          "title": "Download your files",
+          "body": "Your download links are in your account once payment is complete."
+        }
+      }
+    },
+    "consult": {
+      "eyebrow": "CONSULTATION",
+      "title": "Need an expert's view?",
+      "body": "Book a 60-minute one-to-one session with Ali Aldakheel to discuss your courses or training center.",
+      "cta": "Consultation details"
+    },
+    "testimonials": {
+      "eyebrow": "FEEDBACK",
+      "title": "What people say"
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Frequently asked questions"
+    },
+    "final": {
+      "title": "Get your next course ready",
+      "body": "Kits ready to download, and a consultation when you need one.",
+      "cta": "Browse kits"
+    }
   },
   "Email": {
     "magicLink": {
@@ -154,5 +233,47 @@
       "jadah": "Jadah"
     },
     "faqTitle": "Frequently asked questions"
+  },
+  "Intro": {
+    "label": "Site intro",
+    "headline": "You have 4 minutes… begin.",
+    "hint": "Scroll or press Space to start compressions",
+    "hintTouch": "Tap the screen to start compressions",
+    "skip": "Skip intro",
+    "compressions": "Compressions",
+    "soundOn": "Turn monitor sound on",
+    "soundOff": "Mute monitor sound",
+    "revived": "Pulse restored"
+  },
+  "Cpr": {
+    "pressLabel": "Press here at a steady rhythm",
+    "pressHint": "Click or tap, or press Space while this button is focused.",
+    "start": "Start",
+    "progress": "{count} of {total}",
+    "rateUnit": "/min",
+    "waiting": "Start pressing",
+    "zones": {
+      "slow": "Too slow",
+      "good": "Right rhythm",
+      "fast": "Too fast"
+    },
+    "liveAnnounce": "Your rate is {rate} per minute: {zone}",
+    "resultTitle": "Your result",
+    "result": "Your rate: {rate}/min — {grade}",
+    "consistency": "Compressions at the right rhythm: {n}%",
+    "grades": {
+      "excellent": "Excellent",
+      "unsteady": "Good, try to keep the rhythm steady",
+      "slow": "Too slow",
+      "fast": "Too fast"
+    },
+    "share": "Share your result",
+    "shareText": "My compression rate was {rate}/min in the CPR rhythm exercise. Try it:",
+    "copied": "Link copied",
+    "retry": "Try again",
+    "quizCta": "Test your knowledge in the free BLS quiz",
+    "disclaimer": "This is a rhythm exercise only. It is not a substitute for certified resuscitation training.",
+    "loading": "Loading the exercise…",
+    "gaugeLabel": "Rhythm gauge"
   }
 }
