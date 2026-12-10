@@ -14,5 +14,50 @@
     "typeHeading": "Typography",
     "typeSample": "The CPR rhythm is 100 to 120 compressions per minute.",
     "vitalsHeading": "Vital signs"
+  },
+  "Email": {
+    "magicLink": {
+      "subject": "Your sign-in link for {brand}",
+      "intro": "Click the link below to sign in to your account:",
+      "cta": "Sign in to my account",
+      "expiry": "The link expires in 10 minutes and can be used once."
+    },
+    "resetPassword": {
+      "subject": "Reset your {brand} password",
+      "intro": "We received a request to reset your password. Click the link to choose a new one:",
+      "cta": "Reset password"
+    },
+    "ignore": "If you didn't request this, you can ignore this email."
+  },
+  "Auth": {
+    "signInTitle": "Sign in",
+    "signUpTitle": "Create an account",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "sendMagicLink": "Email me a sign-in link",
+    "magicLinkHint": "We'll send you a link to sign in without a password.",
+    "orWithPassword": "Or sign in with a password",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "noAccount": "Don't have an account?",
+    "signUpLink": "Create one",
+    "haveAccount": "Already have an account?",
+    "signInLink": "Sign in",
+    "checkEmailTitle": "Check your email",
+    "checkEmailBody": "If the address is valid, you'll receive a sign-in link within a few minutes. It's valid for 10 minutes.",
+    "accountTitle": "My account",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out",
+    "errors": {
+      "invalidEmail": "Enter a valid email address",
+      "passwordTooShort": "Password must be at least 10 characters",
+      "nameRequired": "Enter your name",
+      "invalidCredentials": "Incorrect email or password",
+      "generic": "Something went wrong, please try again",
+      "tooManyRequests": "Too many attempts, please wait and try again",
+      "emailTaken": "This email is already registered. Sign in instead",
+      "passwordRequired": "Enter your password"
+    }
   }
 }

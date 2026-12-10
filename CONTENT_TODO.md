@@ -6,11 +6,15 @@ Running list (PROJECT_BRIEF §15.10). Code placeholders are marked `TODO(content
 
 - [x] Brand name: «حقيبتي الصحية / Haqibati Health» (2026-12-10). Lives in `lib/brand.ts`.
 - [x] Fonts: IBM Plex Sans Arabic, Geist, and JetBrains Mono (2026-12-10).
+- [x] Digits: Arabic-Indic (٢٩٩) for prices and text; Western (75) for monitor readouts and the CPR test (2026-12-10).
+- [x] Staff 2FA: authenticator app (TOTP) + backup codes (2026-12-10).
 
 ## Open
 
 - [ ] **Logo:** a new mark is to be designed (separate task). The wordmark in `components/site/logo.tsx` is a placeholder until then.
 - [x] **GitHub repo:** private repo `davidaymanba/haqibati-health` (2026-12-10), branch `main`.
+- [ ] **Product titles:** the 30 seeded products have descriptive placeholder titles (`db/seed/data.ts`). The real Arabic and English titles, descriptions and audiences come from the WooCommerce import (Phase 6) or the owner in admin.
+- [ ] **Owner account:** create Ali's real account on staging/production with `pnpm create-owner` (his email is needed).
 - [ ] §16.3 Real social media URLs and WhatsApp number (Phase 3).
 - [ ] §16.4 Which "regular prices" are genuine. No discounts are shown until confirmed (Phases 1 and 3).
 - [ ] §16.5 Any official relationship with AHA/SHA, or a named accredited training center. This affects the disclaimer wording (Phase 3).

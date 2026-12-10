@@ -1,0 +1,70 @@
+import { sql } from "drizzle-orm";
+import type { MySql2Database } from "drizzle-orm/mysql2";
+
+import { sarToHalalas } from "@/lib/money";
+
+import type * as schemaModule from "../schema";
+import { categories, products, redirects } from "../schema";
+import { CATEGORY_SEED, PRODUCT_SEED, REDIRECT_SEED } from "./data";
+
+type Database = MySql2Database<typeof schemaModule>;
+
+/** Idempotent: safe to run repeatedly (upserts on unique slugs / paths). */
+export async function seed(db: Database) {
+  await db.transaction(async (tx) => {
+    for (const [index, c] of CATEGORY_SEED.entries()) {
+      await tx
+        .insert(categories)
+        .values({ ...c, sort: index })
+        .onDuplicateKeyUpdate({
+          set: { nameAr: c.nameAr, nameEn: c.nameEn, family: c.family, sort: index },
+        });
+    }
+
+    const categoryIds = new Map(
+      (await tx.select({ id: categories.id, slug: categories.slug }).from(categories)).map((c) => [
+        c.slug,
+        c.id,
+      ]),
+    );
+
+    for (const [index, p] of PRODUCT_SEED.entries()) {
+      const categoryId = categoryIds.get(p.category);
+      if (!categoryId) throw new Error(`Unknown category ${p.category} for ${p.slug}`);
+      const regularPrice = sarToHalalas(p.priceSar);
+      // Only catalogue facts are refreshed on re-run; edits made in admin to copy are preserved.
+      await tx
+        .insert(products)
+        .values({
+          slug: p.slug,
+          type: p.type,
+          level: p.level,
+          categoryId,
+          titleAr: p.titleAr,
+          titleEn: p.titleEn,
+          regularPrice,
+          salePrice: null,
+          status: "published",
+          sort: index,
+        })
+        .onDuplicateKeyUpdate({
+          set: { type: p.type, level: p.level, categoryId, regularPrice, sort: index },
+        });
+    }
+
+    for (const r of REDIRECT_SEED) {
+      await tx
+        .insert(redirects)
+        .values({ ...r, code: 301 })
+        .onDuplicateKeyUpdate({ set: { toPath: r.toPath } });
+    }
+  });
+
+  const [counts] = (await db.execute(sql`
+    SELECT
+      (SELECT COUNT(*) FROM categories) AS categories,
+      (SELECT COUNT(*) FROM products) AS products,
+      (SELECT COUNT(*) FROM redirects) AS redirects
+  `)) as unknown as [{ categories: number; products: number; redirects: number }[]];
+  return counts[0];
+}

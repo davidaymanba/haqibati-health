@@ -8,7 +8,10 @@ import { routing } from "./routing";
 export default getRequestConfig(async ({ locale }) => {
   if (!locale) {
     const paramValue = await rootParams.locale();
-    if (hasLocale(routing.locales, paramValue)) {
+    if (paramValue === undefined) {
+      // Routes outside app/[locale] (the Arabic-only /admin) have no locale segment.
+      locale = routing.defaultLocale;
+    } else if (hasLocale(routing.locales, paramValue)) {
       locale = paramValue;
     } else {
       notFound();

@@ -15,6 +15,17 @@ const publicSchema = z.object({
 
 const serverSchema = publicSchema.extend({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+
+  // Database (Phase 1)
+  DATABASE_URL: z.url().startsWith("mysql://"),
+
+  // Better Auth (Phase 1)
+  BETTER_AUTH_SECRET: z.string().min(32, "Generate with: openssl rand -base64 32"),
+  BETTER_AUTH_URL: z.url(),
+
+  // Email (Phase 1: SMTP to Mailpit in dev. Phase 4 adds Resend.)
+  SMTP_URL: z.url().optional(),
+  EMAIL_FROM: z.string().min(3),
 });
 
 function formatIssues(error: z.ZodError): string {
