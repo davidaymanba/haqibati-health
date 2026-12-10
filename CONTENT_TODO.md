@@ -10,7 +10,7 @@ Running list (PROJECT_BRIEF §15.10). Code placeholders are marked `TODO(content
 ## Open
 
 - [ ] **Logo:** a new mark is to be designed (separate task). The wordmark in `components/site/logo.tsx` is a placeholder until then.
-- [ ] **GitHub repo:** the owner is creating a private repo and will send the link. It will be added as a remote.
+- [x] **GitHub repo:** private repo `davidaymanba/haqibati-health` (2026-12-10), branch `main`.
 - [ ] §16.3 Real social media URLs and WhatsApp number (Phase 3).
 - [ ] §16.4 Which "regular prices" are genuine. No discounts are shown until confirmed (Phases 1 and 3).
 - [ ] §16.5 Any official relationship with AHA/SHA, or a named accredited training center. This affects the disclaimer wording (Phase 3).
