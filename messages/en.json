@@ -1,0 +1,18 @@
+{
+  "Metadata": {
+    "description": "Course-organizing kits for resuscitation training, exam-prep material, and one-to-one consultations."
+  },
+  "Common": {
+    "skipToContent": "Skip to content",
+    "switchLanguage": "العربية",
+    "switchLanguageLabel": "Switch to Arabic",
+    "homeLink": "Home"
+  },
+  "Home": {
+    "title": "You have 4 minutes… begin.",
+    "tokensHeading": "Design tokens",
+    "typeHeading": "Typography",
+    "typeSample": "The CPR rhythm is 100 to 120 compressions per minute.",
+    "vitalsHeading": "Vital signs"
+  }
+}

@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* ── Design tokens (PROJECT_BRIEF §3.6). Raw values live here so motion code can
+   drive them at runtime (e.g. the desaturated → full-colour intro). ── */
+:root {
+  --bg: #0a0a0b;
+  --surface: #141416;
+  --surface-2: #1c1c1f;
+  --text: #f5f5f4;
+  --text-muted: #a1a1aa;
+  --pulse-red: #e5383b;
+  --pulse-deep: #9d0208;
+  --vital-green: #2ee59d;
+  --warn-amber: #f5a524;
+  --line: rgb(255 255 255 / 0.08);
+
+  /* §3.7: 75 bpm → 0.8 s cycle. Mirrors HEARTBEAT_MS in lib/motion/constants.ts. */
+  --heartbeat: 800ms;
+
+  color-scheme: dark;
+}
+
+/* Map tokens to Tailwind utilities: bg-background, text-muted, border-line, text-pulse-red … */
+@theme inline {
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--text);
+  --color-muted: var(--text-muted);
+  --color-pulse-red: var(--pulse-red);
+  --color-pulse-deep: var(--pulse-deep);
+  --color-vital-green: var(--vital-green);
+  --color-warn-amber: var(--warn-amber);
+  --color-line: var(--line);
+
+  --font-sans: var(--font-geist), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --animate-heartbeat: heartbeat var(--heartbeat) ease-in-out infinite;
+
+  @keyframes heartbeat {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    15% {
+      transform: scale(1.08);
+    }
+    30% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.05);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vital-green);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

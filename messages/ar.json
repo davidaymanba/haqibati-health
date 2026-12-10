@@ -1,0 +1,18 @@
+{
+  "Metadata": {
+    "description": "حقائب تنظيم دورات الإنعاش، ومواد التحضير للاختبارات، والاستشارات الفردية."
+  },
+  "Common": {
+    "skipToContent": "تخطَّ إلى المحتوى",
+    "switchLanguage": "English",
+    "switchLanguageLabel": "التبديل إلى الإنجليزية",
+    "homeLink": "الصفحة الرئيسية"
+  },
+  "Home": {
+    "title": "عندك ٤ دقائق… ابدأ",
+    "tokensHeading": "ألوان التصميم",
+    "typeHeading": "الخطوط",
+    "typeSample": "إيقاع الإنعاش من ١٠٠ إلى ١٢٠ ضغطة في الدقيقة.",
+    "vitalsHeading": "العلامات الحيوية"
+  }
+}
