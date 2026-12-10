@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 /* ── Design tokens (PROJECT_BRIEF §3.6). Raw values live here so motion code can
    drive them at runtime (e.g. the desaturated → full-colour intro). ── */

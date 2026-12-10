@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SignOutButton } from "@/components/site/auth/sign-out-button";
 import { requireSession } from "@/lib/auth/guards";
+import { clientMessages } from "@/lib/i18n/client-messages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Auth");
@@ -17,7 +19,9 @@ async function AccountDetails() {
   return (
     <div className="space-y-6">
       <p>{t("signedInAs", { email: user.email })}</p>
-      <SignOutButton />
+      <NextIntlClientProvider messages={await clientMessages("Common", "Auth")}>
+        <SignOutButton />
+      </NextIntlClientProvider>
     </div>
   );
 }

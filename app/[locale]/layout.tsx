@@ -3,11 +3,14 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
+import { HeartbeatProvider } from "@/components/motion/heartbeat-provider";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { SiteHeader } from "@/components/site/site-header";
 import { getDirection, routing } from "@/i18n/routing";
 import { BRAND } from "@/lib/brand";
 import { publicEnv } from "@/lib/env";
 import { fontVariables } from "@/lib/fonts";
+import { clientMessages } from "@/lib/i18n/client-messages";
 
 import "../globals.css";
 
@@ -45,11 +48,15 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         >
           {t("skipToContent")}
         </a>
-        <NextIntlClientProvider>
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
+        <NextIntlClientProvider messages={await clientMessages("Common")}>
+          <MotionProvider>
+            <HeartbeatProvider>
+              <SiteHeader />
+              <main id="main" className="flex-1">
+                {children}
+              </main>
+            </HeartbeatProvider>
+          </MotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

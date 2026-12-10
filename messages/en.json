@@ -59,5 +59,33 @@
       "emailTaken": "This email is already registered. Sign in instead",
       "passwordRequired": "Enter your password"
     }
+  },
+  "Lab": {
+    "title": "Motion lab",
+    "intro": "Internal page showcasing the motion primitives. Not indexed and not linked from the site.",
+    "reducedNote": "Reduced motion is on for your device: everything is shown statically.",
+    "ecgTitle": "Heartbeat line (ECGLine)",
+    "ecgLabel": "A steady heartbeat line",
+    "flatlineTitle": "Flatline and compressions (Flatline)",
+    "flatlineHint": "Press the button or the Space key to compress.",
+    "compress": "Compress",
+    "compressions": "Compressions",
+    "heartbeatTitle": "Shared rhythm (HeartbeatProvider)",
+    "heartbeatHint": "The indicator pulses on every beat (75 per minute).",
+    "splitTitle": "Split heading (SplitHeading)",
+    "splitSample": "Every minute without CPR lowers the chance of survival",
+    "countTitle": "Counter (CountUp)",
+    "countHint": "Monitor readouts always use Western digits.",
+    "revealTitle": "Reveal on scroll (Reveal)",
+    "revealStart": "Enters from the start of the line",
+    "revealEnd": "Enters from the end of the line",
+    "card": "Sample card {n, number}",
+    "monitorTitle": "Monitor card (MonitorCard + Noise)",
+    "monitorHint": "Hover, or press Tab to reach the button.",
+    "monitorButton": "Button inside the card",
+    "magnetTitle": "Magnetic button (Magnet)",
+    "magnetButton": "Book a consultation",
+    "threadTitle": "Scroll-driven pulse thread",
+    "threadSection": "Section {n, number}"
   }
 }

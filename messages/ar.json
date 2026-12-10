@@ -106,5 +106,33 @@
       "codeFormat": "الرمز ٦ أرقام"
     },
     "qrLabel": "رمز QR لتفعيل التحقق بخطوتين"
+  },
+  "Lab": {
+    "title": "مختبر الحركة",
+    "intro": "صفحة داخلية لعرض أدوات الحركة. غير مفهرسة ولا تظهر في الموقع.",
+    "reducedNote": "وضع تقليل الحركة مفعّل في جهازك: كل العناصر تظهر ثابتة.",
+    "ecgTitle": "خط النبض (ECGLine)",
+    "ecgLabel": "خط نبض منتظم",
+    "flatlineTitle": "الخط المستقيم والضغطات (Flatline)",
+    "flatlineHint": "اضغط الزر أو مفتاح المسافة لتنفيذ ضغطة.",
+    "compress": "اضغط",
+    "compressions": "الضغطات",
+    "heartbeatTitle": "الإيقاع المشترك (HeartbeatProvider)",
+    "heartbeatHint": "المؤشر ينبض مع كل نبضة (٧٥ في الدقيقة).",
+    "splitTitle": "عنوان متدرّج (SplitHeading)",
+    "splitSample": "كل دقيقة تمرّ بدون إنعاش تقلّل فرص النجاة",
+    "countTitle": "العدّاد (CountUp)",
+    "countHint": "أرقام شاشة المراقبة غربية دائمًا.",
+    "revealTitle": "الظهور عند التمرير (Reveal)",
+    "revealStart": "تدخل من بداية السطر",
+    "revealEnd": "تدخل من نهاية السطر",
+    "card": "بطاقة تجريبية {n, number, arab}",
+    "monitorTitle": "بطاقة الشاشة (MonitorCard + Noise)",
+    "monitorHint": "مرّر المؤشر أو استخدم Tab للوصول إلى الزر.",
+    "monitorButton": "زر داخل البطاقة",
+    "magnetTitle": "زر مغناطيسي (Magnet)",
+    "magnetButton": "احجز استشارة",
+    "threadTitle": "خيط النبض مع التمرير",
+    "threadSection": "قسم {n, number, arab}"
   }
 }

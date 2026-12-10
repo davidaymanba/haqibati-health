@@ -9,6 +9,7 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 
 - `pnpm dev`: dev server. `pnpm build` / `pnpm start`: production build and server.
 - `pnpm lint`, `pnpm typecheck` (runs `next typegen` first), `pnpm format` / `pnpm format:check`.
+- `pnpm test` (Vitest, `tests/**/*.test.ts`, needs Docker MySQL). `pnpm test:e2e` (Playwright, `tests/e2e/*.spec.ts`): builds and serves on :3002 with `ENABLE_LAB=1` and `NEXT_PUBLIC_MOTION_DEBUG=1`.
 
 ## Stack notes (verified 2026-12)
 
@@ -38,6 +39,19 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 - Magic links are for customers only. Staff never receive one, and a session hook refuses magic-link sign-in for staff because it would bypass 2FA.
 - `/admin` is outside `app/[locale]`: always pass `locale: "ar"` to next-intl there. `i18n/request.ts` falls back to Arabic only when there is no locale segment.
 - Emails go through `sendEmail` (`lib/email/send.ts`): SMTP to Mailpit in dev, captured in `testOutbox` in tests, Resend in Phase 4.
+
+## Motion (Phase 2: GSAP 3.15 + @gsap/react + Lenis)
+
+- Primitives live in `components/motion/` (`ECGLine`, `Flatline`, `Reveal`, `SplitHeading`, `CountUp`, `MotionProvider`, `HeartbeatProvider` / `useHeartbeat`). The showcase is `/[locale]/lab` (404 in production unless `ENABLE_LAB=1` at **build** time).
+- Import `gsap`, `ScrollTrigger`, and `useGSAP` from `@/lib/motion/gsap`. Register heavier plugins (SplitText, MorphSVG, Flip) **in the component that uses them**, never globally: the home page is at ~198 KB gzip of JS against a ~200 KB budget.
+- Every animation runs inside `useGSAP` + `gsap.matchMedia().add(MOTION_OK, …)`. Use `gsap.from` after mount, never CSS-hidden initial states, so content is visible without JS and under reduced motion.
+- Timings come from `BEAT` / `EASE` in `lib/motion/constants.ts`. Repeating pulses use `useHeartbeat` so everything beats together.
+- **Never split Arabic into chars** (it breaks letter joining). `SplitHeading` falls back to words in Arabic.
+- Draw ECG lines with a clip-path window, not DrawSVG: DrawSVG can't measure `non-scaling-stroke` paths under `preserveAspectRatio="none"`.
+- Lenis is not created under reduced motion. `window.__motionDebug` (dev, or `NEXT_PUBLIC_MOTION_DEBUG`) exposes `triggers()` / `lenis()` for tests.
+- `components/reactbits/`: adapted from React Bits (MIT + Commons Clause: fine on the site, don't resell the components). Each file has an attribution header. ClickSpark was dropped (didn't pass strict TS); the CPR effect is ours.
+- Client messages: pass only what's needed with `clientMessages("Common", "Ns")` (`lib/i18n/client-messages.ts`) in a nested `NextIntlClientProvider`. Never ship all messages.
+- Numbers inside Arabic text: `{n, number, arab}` (format in `i18n/formats.ts`). Plain `ar` gives Western digits.
 
 ## Rules
 

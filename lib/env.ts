@@ -26,6 +26,10 @@ const serverSchema = publicSchema.extend({
   // Email (Phase 1: SMTP to Mailpit in dev. Phase 4 adds Resend.)
   SMTP_URL: z.url().optional(),
   EMAIL_FROM: z.string().min(3),
+
+  // Motion lab (/[locale]/lab): always on in dev, opt-in in production (Phase 2).
+  // Read at BUILD time: the page is prerendered, so set it for `next build`, not only `next start`.
+  ENABLE_LAB: z.enum(["0", "1"]).optional(),
 });
 
 function formatIssues(error: z.ZodError): string {

@@ -1,0 +1,89 @@
+"use client";
+
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+import { useImperativeHandle, useRef } from "react";
+
+import { BEAT, EASE, MOTION_OK } from "@/lib/motion/constants";
+import { ecgPath, flatPath } from "@/lib/motion/ecg";
+import { gsap, useGSAP } from "@/lib/motion/gsap";
+
+import { useReducedMotion } from "./use-reduced-motion";
+
+if (typeof window !== "undefined") gsap.registerPlugin(MorphSVGPlugin);
+
+export type FlatlineHandle = {
+  /** One chest compression: the line spikes into a QRS complex and the screen "thumps". */
+  compress: () => void;
+};
+
+export type FlatlineProps = {
+  ref?: React.Ref<FlatlineHandle>;
+  /** Element that gets the subtle thump (scale 1 → 0.985 → 1). Defaults to none. */
+  thumpTarget?: React.RefObject<HTMLElement | null>;
+  className?: string;
+};
+
+const WIDTH = 300;
+const HEIGHT = 100;
+// Three "beats" wide; only the middle one ever comes alive, so the spike sits centred.
+const FLAT = flatPath({ beats: 3, beatWidth: WIDTH / 3, height: HEIGHT });
+const SPIKE = ecgPath({ beats: 3, beatWidth: WIDTH / 3, height: HEIGHT, alive: (i) => i === 1 });
+
+/**
+ * The flatline of the home intro (§3.1). Purely visual: the caller decides what a compression
+ * means (counter, colour flood, …). Under reduced motion the spike shows without animation.
+ */
+export function Flatline({ ref, thumpTarget, className }: FlatlineProps) {
+  const pathRef = useRef<SVGPathElement>(null);
+  const reducedMotion = useReducedMotion();
+  const { contextSafe } = useGSAP();
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      compress: contextSafe(() => {
+        const path = pathRef.current;
+        if (!path) return;
+        if (reducedMotion || !window.matchMedia(MOTION_OK).matches) {
+          path.setAttribute("d", SPIKE);
+          return;
+        }
+        gsap.killTweensOf(path);
+        gsap
+          .timeline()
+          .to(path, { morphSVG: SPIKE, duration: BEAT.systole, ease: EASE.spike })
+          .to(path, { morphSVG: FLAT, duration: BEAT.diastole, ease: EASE.settle });
+        const target = thumpTarget?.current;
+        if (target) {
+          gsap.fromTo(
+            target,
+            { scale: 1 },
+            { scale: 0.985, duration: BEAT.systole, ease: "power2.out", yoyo: true, repeat: 1 },
+          );
+        }
+      }),
+    }),
+    [contextSafe, reducedMotion, thumpTarget],
+  );
+
+  return (
+    <svg
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className={`block w-full overflow-visible text-pulse-red rtl:-scale-x-100 ${className ?? ""}`}
+    >
+      <path
+        ref={pathRef}
+        d={FLAT}
+        data-flatline=""
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
