@@ -6,7 +6,7 @@
     "skipToContent": "Skip to content",
     "switchLanguage": "العربية",
     "switchLanguageLabel": "Switch to Arabic",
-    "homeLink": "Home"
+    "homeLink": "{brand} — Home"
   },
   "Home": {
     "metaTitle": "Resuscitation course kits and health-training consultations",
@@ -326,7 +326,8 @@
     "related": "Related products",
     "accreditation": "The content is prepared in line with {org} guidelines. {brand} is not affiliated with, or endorsed by, {org}.",
     "certificates": "This product does not grant a certificate. Certificates are issued only by accredited training centers after the official course.",
-    "practice": "Practice material written by Ali Aldakheel for preparation. These are not official exam questions and do not guarantee a pass."
+    "practice": "Practice material written by Ali Aldakheel for preparation. These are not official exam questions and do not guarantee a pass.",
+    "metaFallback": "{title}: from {category} at {brand}."
   },
   "Bag": {
     "title": "What's in the kit?",

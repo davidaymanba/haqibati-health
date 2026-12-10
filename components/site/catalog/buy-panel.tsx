@@ -17,7 +17,7 @@ export async function BuyPanel({ product }: { product: ProductCardData }) {
       <Price product={product} size="lg" />
       <Link
         href={consultation ? "/consultation" : `/cart?add=${encodeURIComponent(product.slug)}`}
-        className="rounded-md bg-pulse-red px-6 py-3 font-medium text-white transition-colors hover:bg-pulse-deep"
+        className="rounded-md bg-cta px-6 py-3 font-medium text-white transition-colors hover:bg-pulse-deep"
       >
         {consultation ? t("bookConsultation") : t("buy")}
       </Link>

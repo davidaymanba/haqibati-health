@@ -10,11 +10,11 @@ export async function Logo() {
   const locale = await getLocale();
 
   return (
-    <span className="inline-flex items-center gap-2 text-lg font-semibold tracking-tight">
+    <span className="inline-flex items-center gap-1.5 text-base font-semibold tracking-tight sm:gap-2 sm:text-lg">
       <svg
         aria-hidden="true"
         viewBox="0 0 32 16"
-        className="h-4 w-8 text-pulse-red rtl:-scale-x-100"
+        className="h-4 w-6 text-pulse-red sm:w-8 rtl:-scale-x-100"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"

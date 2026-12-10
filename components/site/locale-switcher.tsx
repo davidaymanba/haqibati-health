@@ -17,10 +17,11 @@ export function LocaleSwitcher() {
       href={pathname}
       locale={target}
       hrefLang={target}
-      aria-label={t("switchLanguageLabel")}
-      className="rounded-md border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:text-foreground"
+      className="rounded-md border border-line px-2 py-1.5 text-sm text-muted transition-colors hover:text-foreground sm:px-3"
     >
+      {/* The visible language name is part of the accessible name (WCAG 2.5.3). */}
       <span lang={target}>{t("switchLanguage")}</span>
+      <span className="sr-only"> — {t("switchLanguageLabel")}</span>
     </Link>
   );
 }

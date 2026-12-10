@@ -16,7 +16,7 @@ export async function PendingPage({
       <div className="flex flex-wrap gap-3">
         <Link
           href="/shop"
-          className="rounded-md bg-pulse-red px-5 py-2.5 font-medium text-white hover:bg-pulse-deep"
+          className="rounded-md bg-cta px-5 py-2.5 font-medium text-white hover:bg-pulse-deep"
         >
           {t("shop")}
         </Link>

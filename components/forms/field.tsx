@@ -41,7 +41,7 @@ export function SubmitButton({
 }) {
   const styles =
     variant === "primary"
-      ? "bg-pulse-red text-white hover:bg-pulse-deep"
+      ? "bg-cta text-white hover:bg-pulse-deep"
       : "border border-line bg-surface text-foreground hover:bg-surface-2";
   return (
     <button

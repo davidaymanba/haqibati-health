@@ -42,7 +42,12 @@ export default async function ShopPage({ searchParams }: PageProps<"/[locale]/sh
   const t = await getTranslations("Shop");
   return (
     <Section title={t("title")} intro={t("intro")} headingLevel="h1">
-      <Suspense fallback={<p className="py-24 text-center text-sm text-muted">{t("loading")}</p>}>
+      {/* The fallback reserves about a screen of height so the footer does not jump (CLS). */}
+      <Suspense
+        fallback={
+          <p className="min-h-[100svh] py-24 text-center text-sm text-muted">{t("loading")}</p>
+        }
+      >
         <ShopResults searchParams={searchParams} />
       </Suspense>
     </Section>

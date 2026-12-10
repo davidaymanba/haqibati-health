@@ -28,7 +28,7 @@ import { localized } from "@/lib/i18n/pick";
 import { CprLoader } from "./cpr-loader";
 
 const primaryButton =
-  "inline-flex items-center justify-center rounded-md bg-pulse-red px-6 py-3 font-medium text-white transition-colors hover:bg-pulse-deep";
+  "inline-flex items-center justify-center rounded-md bg-cta px-6 py-3 font-medium text-white transition-colors hover:bg-pulse-deep";
 const secondaryButton =
   "inline-flex items-center justify-center rounded-md border border-line px-6 py-3 font-medium transition-colors hover:bg-surface";
 

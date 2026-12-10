@@ -21,7 +21,7 @@ export default async function AboutPage() {
       </p>
       <Link
         href="/consultation"
-        className="mt-8 inline-flex rounded-md bg-pulse-red px-6 py-3 font-medium text-white hover:bg-pulse-deep"
+        className="mt-8 inline-flex rounded-md bg-cta px-6 py-3 font-medium text-white hover:bg-pulse-deep"
       >
         {t("cta")}
       </Link>

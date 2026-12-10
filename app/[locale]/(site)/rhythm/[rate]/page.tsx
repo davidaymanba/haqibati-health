@@ -56,7 +56,7 @@ async function RhythmContent({
         <div className="flex flex-wrap gap-4">
           <Link
             href={{ pathname: "/", hash: "cpr" }}
-            className="rounded-md bg-pulse-red px-6 py-3 font-medium text-white hover:bg-pulse-deep"
+            className="rounded-md bg-cta px-6 py-3 font-medium text-white hover:bg-pulse-deep"
           >
             {t("cta")}
           </Link>

@@ -138,7 +138,7 @@ export function TwoFactorSetup() {
           router.push("/admin");
           router.refresh();
         }}
-        className="w-full rounded-md bg-pulse-red px-4 py-2.5 font-medium text-white hover:bg-pulse-deep"
+        className="w-full rounded-md bg-cta px-4 py-2.5 font-medium text-white hover:bg-pulse-deep"
       >
         {t("backupCodesDone")}
       </button>

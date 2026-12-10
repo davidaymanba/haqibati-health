@@ -18,7 +18,7 @@ export default async function QuestionsPage() {
       extra={
         <Link
           href="/quiz/bls"
-          className="inline-flex rounded-md bg-pulse-red px-6 py-3 font-medium text-white hover:bg-pulse-deep"
+          className="inline-flex rounded-md bg-cta px-6 py-3 font-medium text-white hover:bg-pulse-deep"
         >
           {t("quizCta")}
         </Link>

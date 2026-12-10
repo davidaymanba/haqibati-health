@@ -11,6 +11,8 @@
   --text-muted: #a1a1aa;
   --pulse-red: #e5383b;
   --pulse-deep: #9d0208;
+  /* Solid buttons with white text: pulse-red is 4.2:1 with white, this is 5.3:1 (WCAG AA). */
+  --cta: #cc2a2e;
   --vital-green: #2ee59d;
   --warn-amber: #f5a524;
   --line: rgb(255 255 255 / 0.08);
@@ -30,6 +32,7 @@
   --color-muted: var(--text-muted);
   --color-pulse-red: var(--pulse-red);
   --color-pulse-deep: var(--pulse-deep);
+  --color-cta: var(--cta);
   --color-vital-green: var(--vital-green);
   --color-warn-amber: var(--warn-amber);
   --color-line: var(--line);

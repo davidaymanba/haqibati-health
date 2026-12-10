@@ -68,7 +68,7 @@ function FlatlineDemo() {
           <button
             type="button"
             onClick={compress}
-            className="rounded-md bg-pulse-red px-5 py-2.5 font-medium text-white hover:bg-pulse-deep"
+            className="rounded-md bg-cta px-5 py-2.5 font-medium text-white hover:bg-pulse-deep"
             data-testid="compress"
           >
             {t("compress")}
@@ -176,7 +176,7 @@ export function LabDemos() {
         <Magnet padding={60} magnetStrength={3}>
           <a
             href="#main"
-            className="inline-block rounded-full bg-pulse-red px-6 py-3 font-medium text-white"
+            className="inline-block rounded-full bg-cta px-6 py-3 font-medium text-white"
           >
             {t("magnetButton")}
           </a>

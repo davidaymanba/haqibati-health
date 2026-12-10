@@ -44,7 +44,7 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 
 - Primitives live in `components/motion/` (`ECGLine`, `Flatline`, `Reveal`, `SplitHeading`, `CountUp`, `MotionProvider`, `HeartbeatProvider` / `useHeartbeat`). The showcase is `/[locale]/lab` (404 in production unless `ENABLE_LAB=1` at **build** time).
 - **Never import `gsap` statically** (type imports only). GSAP, its plugins and Lenis load after hydration via `lib/motion/gsap.ts`: `useGsapEffect(scopeRef, ({ gsap, ScrollTrigger, plugin, ctx }) => …, deps, ["SplitText" | "MorphSVG" | "Flip"])`. For animations started from events, use the returned ctx ref: `ctxRef.current?.add(() => …)`. One-off tiny effects can use the Web Animations API.
-- Home initial JS budget: 200 KB gzip (`tests/e2e/budget.spec.ts` fails above it; currently ~155 KB). Client code must not pull in Zod, the DB, or auth: import `publicEnv` from `lib/public-env.ts`.
+- Home initial JS budget: 200 KB gzip (`tests/e2e/budget.spec.ts` fails above it). Client code must not pull in Zod, the DB, or auth: import `publicEnv` from `lib/public-env.ts`.
 - Every animation runs inside `gsap.matchMedia().add(MOTION_OK, …)`. Use `gsap.from` after load, never CSS-hidden initial states, so content is visible without JS and under reduced motion.
 - Timings come from `BEAT` / `EASE` in `lib/motion/constants.ts`. Repeating pulses use `useHeartbeat` so everything beats together.
 - **Never split Arabic into chars** (it breaks letter joining). `SplitHeading` falls back to words in Arabic.
@@ -74,6 +74,26 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
   - The `'use cache'` store is per process. With a PM2 cluster, either configure `cacheHandlers` or run a single instance.
   - The DB must be reachable at build time, because pages are prerendered.
   - The home intro's inline script needs a CSP hash.
+  - `clientIp` trusts the first `X-Forwarded-For` value. Nginx must overwrite that header (`proxy_set_header X-Forwarded-For $remote_addr`), or rate limits can be spoofed.
+
+## Performance and quality (Phase 3.6)
+
+- Lighthouse mobile measured 92–99 on every category for home, shop and product. Keep it there:
+  - IBM Plex Sans Arabic loads in **two weights only (400 and 700)**. `font-medium` renders as 400 and `font-semibold` as 700 in Arabic.
+  - Geist and JetBrains Mono have `preload: false`.
+  - Every extra font file costs LCP on mobile.
+- `/shop/[slug]` uses `export const instant = false`. Its content is in the initial HTML rather than a streamed Suspense boundary (LCP and crawlers). Other routes keep URL data inside `<Suspense>`.
+- Suspense fallbacks that sit above the footer reserve height (`min-h-[100svh]`), to avoid CLS.
+- Solid buttons with white text use `bg-cta` (5.3:1), not `bg-pulse-red` (4.2:1, which fails WCAG AA).
+- The header must fit 320px, and `tests/e2e/smoke.spec.ts` checks horizontal overflow.
+- An accessible name must contain the visible text (axe `label-content-name-mismatch`).
+- e2e suites:
+  - `smoke` covers every page in both locales: 200, one h1, lang/dir, no console errors.
+  - `flows` covers the intro, the CPR test, filters, the contact form and 301s.
+  - `a11y` runs axe (WCAG 2.1 AA).
+  - `budget` covers the initial JS.
+  - Hidden route copies (React Activity) exist in the DOM, so scope locators to visible elements.
+  - The contact test writes a lead (`e2e-contact@example.test`) to the dev DB.
 
 ## Rules
 

@@ -200,7 +200,7 @@ export function BlsQuiz({ questions }: { questions: QuizQuestionView[] }) {
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="submit"
-              className="rounded-md bg-pulse-red px-6 py-3 font-medium text-white hover:bg-pulse-deep"
+              className="rounded-md bg-cta px-6 py-3 font-medium text-white hover:bg-pulse-deep"
             >
               {t("submit")}
             </button>

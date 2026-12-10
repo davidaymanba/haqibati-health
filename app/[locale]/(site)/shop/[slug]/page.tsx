@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
 import { BuyPanel } from "@/components/site/catalog/buy-panel";
 import { OpenTheBag, type BagItem } from "@/components/site/catalog/open-the-bag";
@@ -25,30 +24,42 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/shop/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const [product, locale] = await Promise.all([getProduct(slug), getLocale()]);
+  const [product, locale, t] = await Promise.all([
+    getProduct(slug),
+    getLocale(),
+    getTranslations("Product"),
+  ]);
   if (!product) return {};
-  const title = pick(product, "seoTitle", locale).value || localized(product, "title", locale);
+  const name = localized(product, "title", locale);
+  const title = pick(product, "seoTitle", locale).value || name;
+  // Until the owner writes SEO copy (CONTENT_TODO), a factual description from title + category.
   const description =
     pick(product, "seoDescription", locale).value ||
     localized(product, "shortDesc", locale) ||
-    undefined;
+    t("metaFallback", {
+      title: name,
+      category: localized(
+        { categoryNameAr: product.categoryNameAr, categoryNameEn: product.categoryNameEn },
+        "categoryName",
+        locale,
+      ),
+      brand: BRAND[locale],
+    });
   return pageMetadata({ href: `/shop/${slug}`, title, description, ownImage: true });
 }
 
 const ORG: Partial<Record<string, string>> = { aha: "AHA", sha: "SHA" };
 
 /**
- * The whole page is URL data, so it renders inside <Suspense> (Next 16.3 instant navigation:
- * the route's App Shell stays shareable). Known slugs are still fully prerendered.
+ * The whole page is URL data, so there is no App Shell worth sharing between products. The
+ * route blocks instead (Next 16.3 `instant = false`): every known slug is prerendered, and its
+ * content is in the initial HTML rather than a streamed boundary, which is better for LCP and
+ * crawlers. Client navigations wait for the (prefetched, cached) payload.
  */
-export default function ProductPage({ params }: PageProps<"/[locale]/shop/[slug]">) {
-  return (
-    <Suspense
-      fallback={<div className="mx-auto min-h-dvh max-w-6xl px-6 pt-10" aria-busy="true" />}
-    >
-      <ProductContent params={params} />
-    </Suspense>
-  );
+export const instant = false;
+
+export default async function ProductPage({ params }: PageProps<"/[locale]/shop/[slug]">) {
+  return <ProductContent params={params} />;
 }
 
 async function ProductContent({

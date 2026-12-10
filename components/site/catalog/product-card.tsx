@@ -66,7 +66,7 @@ export async function ProductGrid({
   headingLevel?: "h2" | "h3";
 }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul data-product-grid="" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((p) => (
         <li key={p.id}>
           <ProductCard product={p} headingLevel={headingLevel} />
