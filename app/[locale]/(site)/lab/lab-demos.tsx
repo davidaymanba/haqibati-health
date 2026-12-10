@@ -13,7 +13,6 @@ import { SplitHeading } from "@/components/motion/split-heading";
 import Magnet from "@/components/reactbits/Magnet";
 import MonitorCard from "@/components/reactbits/MonitorCard";
 import { BEAT, HEARTBEAT_BPM } from "@/lib/motion/constants";
-import { gsap } from "@/lib/motion/gsap";
 
 // Decorative canvas: client only, never in the server HTML.
 const Noise = dynamic(() => import("@/components/reactbits/Noise"), { ssr: false });
@@ -90,12 +89,11 @@ function HeartbeatDemo() {
   const t = useTranslations("Lab");
   const dot = useRef<HTMLSpanElement>(null);
   useHeartbeat(() => {
-    if (!dot.current) return;
-    gsap.fromTo(
-      dot.current,
-      { scale: 1 },
-      { scale: 1.6, duration: BEAT.systole, ease: "power2.out", yoyo: true, repeat: 1 },
-    );
+    // A one-off pulse: the Web Animations API is enough, no GSAP needed.
+    dot.current?.animate([{ scale: 1 }, { scale: 1.6 }, { scale: 1 }], {
+      duration: BEAT.systole * 2000,
+      easing: "ease-out",
+    });
   });
   return (
     <Section title={t("heartbeatTitle")} hint={t("heartbeatHint")}>

@@ -5,12 +5,14 @@ import { z } from "zod";
  * start or build with a missing or malformed variable.
  *
  * Add each phase's variables here AND to .env.example.
- * Public (browser-exposed) variables must start with NEXT_PUBLIC_ and be read
- * through `publicEnv` so Next can inline them.
+ * Public (browser-exposed) variables must start with NEXT_PUBLIC_, be validated here, and be
+ * listed in lib/public-env.ts, which client components import (it carries no Zod).
  */
 
 const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
+  // "1" exposes window.__motionDebug in a production build (Playwright only).
+  NEXT_PUBLIC_MOTION_DEBUG: z.enum(["0", "1"]).optional(),
 });
 
 const serverSchema = publicSchema.extend({
@@ -37,15 +39,16 @@ function formatIssues(error: z.ZodError): string {
 }
 
 const publicResult = publicSchema.safeParse({
-  // Each NEXT_PUBLIC_ variable must be referenced literally to be inlined in the client bundle.
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_MOTION_DEBUG: process.env.NEXT_PUBLIC_MOTION_DEBUG,
 });
 
 if (!publicResult.success) {
   throw new Error(`Invalid public environment variables:\n${formatIssues(publicResult.error)}`);
 }
 
-export const publicEnv = publicResult.data;
+/** Client code imports `publicEnv` from `@/lib/public-env` (no Zod in the browser). */
+export { publicEnv } from "./public-env";
 
 function parseServerEnv() {
   const result = serverSchema.safeParse(process.env);

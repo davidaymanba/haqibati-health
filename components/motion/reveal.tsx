@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 import { BEAT, EASE, MOTION_OK } from "@/lib/motion/constants";
 import { dirX } from "@/lib/motion/direction";
-import { gsap, useGSAP } from "@/lib/motion/gsap";
+import { useGsapEffect } from "@/lib/motion/gsap";
 
 import { useDirection } from "./use-direction";
 
@@ -40,8 +40,9 @@ export function Reveal({
   const ref = useRef<HTMLElement>(null);
   const dir = useDirection();
 
-  useGSAP(
-    () => {
+  useGsapEffect(
+    ref,
+    ({ gsap }) => {
       const el = ref.current;
       if (!el) return;
       const targets = stagger ? Array.from(el.children) : [el];
@@ -66,7 +67,7 @@ export function Reveal({
       });
       return () => mm.revert();
     },
-    { dependencies: [dir, from, stagger, delayBeats], revertOnUpdate: true },
+    [dir, from, stagger, delayBeats],
   );
 
   return (

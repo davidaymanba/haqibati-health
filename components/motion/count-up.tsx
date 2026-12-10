@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 
 import { BEAT, MOTION_OK } from "@/lib/motion/constants";
-import { gsap, useGSAP } from "@/lib/motion/gsap";
+import { useGsapEffect } from "@/lib/motion/gsap";
 
 export type CountUpProps = {
   to: number;
@@ -40,8 +40,9 @@ export function CountUp({
     return (n: number) => nf.format(n);
   }, [numerals, decimals]);
 
-  useGSAP(
-    () => {
+  useGsapEffect(
+    ref,
+    ({ gsap }) => {
       const el = ref.current;
       if (!el) return;
       const mm = gsap.matchMedia();
@@ -63,7 +64,7 @@ export function CountUp({
       });
       return () => mm.revert();
     },
-    { dependencies: [to, from, duration, format], revertOnUpdate: true },
+    [to, from, duration, format],
   );
 
   const final = format(to);

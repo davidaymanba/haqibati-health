@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 import { HEARTBEAT_MS } from "@/lib/motion/constants";
-import { gsap } from "@/lib/motion/gsap";
 import { beatIndex } from "@/lib/motion/heartbeat";
 
 import { useReducedMotion } from "./use-reduced-motion";
@@ -26,7 +25,8 @@ const HeartbeatContext = createContext<Registry | null>(null);
 
 /**
  * One shared 75 bpm clock for the whole page, so every pulse on screen beats together.
- * Runs on GSAP's ticker (pauses with the tab). Silent under prefers-reduced-motion.
+ * Runs on requestAnimationFrame (pauses with the tab; no GSAP needed). Silent under
+ * prefers-reduced-motion.
  */
 export function HeartbeatProvider({ children }: { children: React.ReactNode }) {
   const [registry] = useState(createRegistry);
@@ -36,14 +36,16 @@ export function HeartbeatProvider({ children }: { children: React.ReactNode }) {
     if (reducedMotion) return;
     const origin = performance.now();
     let last = -1;
-    const tick = () => {
-      const beat = beatIndex(performance.now(), origin, HEARTBEAT_MS);
+    let frame = 0;
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const beat = beatIndex(now, origin, HEARTBEAT_MS);
       if (beat === last) return;
       last = beat;
       registry.listeners.forEach((listener) => listener(beat));
     };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [reducedMotion, registry]);
 
   return <HeartbeatContext value={registry}>{children}</HeartbeatContext>;

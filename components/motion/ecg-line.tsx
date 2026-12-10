@@ -4,7 +4,7 @@ import { useRef } from "react";
 
 import { BEAT, EASE, MOTION_OK } from "@/lib/motion/constants";
 import { ecgPath, flatPath } from "@/lib/motion/ecg";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/motion/gsap";
+import { useGsapEffect } from "@/lib/motion/gsap";
 
 export type ECGLineProps = {
   /**
@@ -53,8 +53,9 @@ export function ECGLine({
       ? flatPath({ beats, beatWidth: BEAT_WIDTH, height: HEIGHT })
       : ecgPath({ beats, beatWidth: BEAT_WIDTH, height: HEIGHT });
 
-  useGSAP(
-    () => {
+  useGsapEffect(
+    svgRef,
+    ({ gsap, ScrollTrigger }) => {
       const svg = svgRef.current;
       const base = baseRef.current;
       const trace = traceRef.current;
@@ -108,7 +109,7 @@ export function ECGLine({
       });
       return () => mm.revert();
     },
-    { dependencies: [mode, beats, scrollTrigger], revertOnUpdate: true },
+    [mode, beats, scrollTrigger],
   );
 
   return (

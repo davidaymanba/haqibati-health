@@ -40,11 +40,12 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 - `/admin` is outside `app/[locale]`: always pass `locale: "ar"` to next-intl there. `i18n/request.ts` falls back to Arabic only when there is no locale segment.
 - Emails go through `sendEmail` (`lib/email/send.ts`): SMTP to Mailpit in dev, captured in `testOutbox` in tests, Resend in Phase 4.
 
-## Motion (Phase 2: GSAP 3.15 + @gsap/react + Lenis)
+## Motion (GSAP 3.15 + Lenis, both lazy-loaded)
 
 - Primitives live in `components/motion/` (`ECGLine`, `Flatline`, `Reveal`, `SplitHeading`, `CountUp`, `MotionProvider`, `HeartbeatProvider` / `useHeartbeat`). The showcase is `/[locale]/lab` (404 in production unless `ENABLE_LAB=1` at **build** time).
-- Import `gsap`, `ScrollTrigger`, and `useGSAP` from `@/lib/motion/gsap`. Register heavier plugins (SplitText, MorphSVG, Flip) **in the component that uses them**, never globally: the home page is at ~198 KB gzip of JS against a ~200 KB budget.
-- Every animation runs inside `useGSAP` + `gsap.matchMedia().add(MOTION_OK, …)`. Use `gsap.from` after mount, never CSS-hidden initial states, so content is visible without JS and under reduced motion.
+- **Never import `gsap` statically** (type imports only). GSAP, its plugins and Lenis load after hydration via `lib/motion/gsap.ts`: `useGsapEffect(scopeRef, ({ gsap, ScrollTrigger, plugin, ctx }) => …, deps, ["SplitText" | "MorphSVG" | "Flip"])`. For animations started from events, use the returned ctx ref: `ctxRef.current?.add(() => …)`. One-off tiny effects can use the Web Animations API.
+- Home initial JS budget: 200 KB gzip (`tests/e2e/budget.spec.ts` fails above it; currently ~155 KB). Client code must not pull in Zod, the DB, or auth: import `publicEnv` from `lib/public-env.ts`.
+- Every animation runs inside `gsap.matchMedia().add(MOTION_OK, …)`. Use `gsap.from` after load, never CSS-hidden initial states, so content is visible without JS and under reduced motion.
 - Timings come from `BEAT` / `EASE` in `lib/motion/constants.ts`. Repeating pulses use `useHeartbeat` so everything beats together.
 - **Never split Arabic into chars** (it breaks letter joining). `SplitHeading` falls back to words in Arabic.
 - Draw ECG lines with a clip-path window, not DrawSVG: DrawSVG can't measure `non-scaling-stroke` paths under `preserveAspectRatio="none"`.
@@ -60,7 +61,7 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 - **RTL first.** Use logical utilities only: `ms-/me-/ps-/pe-/start-/end-/text-start`. Never use `ml-/mr-/pl-/pr-/left-/right-` for layout. For directional motion, mirror with `dir === "rtl" ? -n : n`. The ECG travels right→left in Arabic.
 - **Motion:** `HEARTBEAT_MS` (800) from `lib/motion/constants.ts` / CSS `--heartbeat`. Animate only transform, opacity, clip-path, and SVG stroke. Always honour `prefers-reduced-motion`.
 - **Server Components by default.** Add `"use client"` only for interactivity or animation. Wrap client components that read request data in `<Suspense>`.
-- **Env:** add every variable to `lib/env.ts` (Zod) and `.env.example`. Read server vars through `env` and public vars through `publicEnv`. Never read `process.env` directly.
+- **Env:** add every variable to `lib/env.ts` (Zod) and `.env.example`. Read server vars through `env` and public vars through `publicEnv` (client components import it from `lib/public-env.ts`, which has no Zod). Never read `process.env` directly.
 - **Money:** integers in halalas (SAR × 100). Never use floats. Convert with `sarToHalalas` and format with `formatSar` (`lib/money.ts`).
 - **Digits (owner decision):** prices and body text in Arabic use Arabic-Indic digits (٢٩٩). Monitor/vitals readouts and the CPR test result use Western digits (75), like real medical devices.
 - **Time:** Asia/Riyadh.

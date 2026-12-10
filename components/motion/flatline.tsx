@@ -1,15 +1,12 @@
 "use client";
 
-import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { useImperativeHandle, useRef } from "react";
 
 import { BEAT, EASE, MOTION_OK } from "@/lib/motion/constants";
 import { ecgPath, flatPath } from "@/lib/motion/ecg";
-import { gsap, useGSAP } from "@/lib/motion/gsap";
+import { gsapIfLoaded, useGsapEffect } from "@/lib/motion/gsap";
 
 import { useReducedMotion } from "./use-reduced-motion";
-
-if (typeof window !== "undefined") gsap.registerPlugin(MorphSVGPlugin);
 
 export type FlatlineHandle = {
   /** One chest compression: the line spikes into a QRS complex and the screen "thumps". */
@@ -34,40 +31,49 @@ const SPIKE = ecgPath({ beats: 3, beatWidth: WIDTH / 3, height: HEIGHT, alive: (
  * means (counter, colour flood, …). Under reduced motion the spike shows without animation.
  */
 export function Flatline({ ref, thumpTarget, className }: FlatlineProps) {
+  const svgRef = useRef<SVGSVGElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const reducedMotion = useReducedMotion();
-  const { contextSafe } = useGSAP();
+  // Nothing animates on mount: this only preloads GSAP + MorphSVG and owns the cleanup.
+  const ctxRef = useGsapEffect(svgRef, () => {}, [], ["MorphSVG"]);
 
   useImperativeHandle(
     ref,
     () => ({
-      compress: contextSafe(() => {
+      compress: () => {
         const path = pathRef.current;
         if (!path) return;
-        if (reducedMotion || !window.matchMedia(MOTION_OK).matches) {
+        const ctx = ctxRef.current;
+        const kit = gsapIfLoaded();
+        // Reduced motion, or GSAP still loading: show the spike without animating.
+        if (reducedMotion || !window.matchMedia(MOTION_OK).matches || !ctx || !kit) {
           path.setAttribute("d", SPIKE);
           return;
         }
-        gsap.killTweensOf(path);
-        gsap
-          .timeline()
-          .to(path, { morphSVG: SPIKE, duration: BEAT.systole, ease: EASE.spike })
-          .to(path, { morphSVG: FLAT, duration: BEAT.diastole, ease: EASE.settle });
-        const target = thumpTarget?.current;
-        if (target) {
-          gsap.fromTo(
-            target,
-            { scale: 1 },
-            { scale: 0.985, duration: BEAT.systole, ease: "power2.out", yoyo: true, repeat: 1 },
-          );
-        }
-      }),
+        const { gsap } = kit;
+        ctx.add(() => {
+          gsap.killTweensOf(path);
+          gsap
+            .timeline()
+            .to(path, { morphSVG: SPIKE, duration: BEAT.systole, ease: EASE.spike })
+            .to(path, { morphSVG: FLAT, duration: BEAT.diastole, ease: EASE.settle });
+          const target = thumpTarget?.current;
+          if (target) {
+            gsap.fromTo(
+              target,
+              { scale: 1 },
+              { scale: 0.985, duration: BEAT.systole, ease: "power2.out", yoyo: true, repeat: 1 },
+            );
+          }
+        });
+      },
     }),
-    [contextSafe, reducedMotion, thumpTarget],
+    [ctxRef, reducedMotion, thumpTarget],
   );
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       preserveAspectRatio="none"
       aria-hidden="true"

@@ -1,13 +1,10 @@
 "use client";
 
-import { SplitText } from "gsap/SplitText";
 import { useLocale } from "next-intl";
 import { useRef } from "react";
 
 import { BEAT, EASE, MOTION_OK } from "@/lib/motion/constants";
-import { gsap, useGSAP } from "@/lib/motion/gsap";
-
-if (typeof window !== "undefined") gsap.registerPlugin(SplitText);
+import { useGsapEffect } from "@/lib/motion/gsap";
 
 export type SplitHeadingProps = {
   children: string;
@@ -31,10 +28,12 @@ export function SplitHeading({
   const locale = useLocale();
   const unit = by === "chars" && locale === "ar" ? "words" : by;
 
-  useGSAP(
-    () => {
+  useGsapEffect(
+    ref,
+    ({ gsap, plugin }) => {
       const el = ref.current;
       if (!el) return;
+      const SplitText = plugin("SplitText");
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const split = SplitText.create(el, {
@@ -58,7 +57,8 @@ export function SplitHeading({
       });
       return () => mm.revert();
     },
-    { dependencies: [unit, children], revertOnUpdate: true },
+    [unit, children],
+    ["SplitText"],
   );
 
   return (
