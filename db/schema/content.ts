@@ -3,6 +3,7 @@ import {
   index,
   int,
   json,
+  mysqlEnum,
   mysqlTable,
   smallint,
   text,
@@ -66,10 +67,13 @@ export const leads = mysqlTable(
     id: id(),
     email: varchar({ length: 255 }).notNull(),
     name: varchar({ length: 255 }),
-    source: varchar({ length: 64 }).notNull(), // e.g. "quiz:bls", "free:jadah-ten"
+    source: varchar({ length: 64 }).notNull(), // e.g. "quiz:bls", "free:jadah-ten", "contact"
     locale: varchar({ length: 2 }).notNull().default("ar"),
     productId: ref().references(() => products.id, { onDelete: "set null" }),
     marketingConsent: boolean().notNull().default(false),
+    /** Contact-form message (source "contact"); null for plain email captures. */
+    message: text(),
+    phone: varchar({ length: 32 }),
     createdAt: createdAt(),
   },
   (t) => [index("leads_email_idx").on(t.email), index("leads_created_idx").on(t.createdAt)],
@@ -104,3 +108,32 @@ export const redirects = mysqlTable("redirects", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+export const QUIZ_STATUSES = ["draft", "published"] as const;
+
+export type QuizOption = { ar: string; en: string | null };
+
+/**
+ * Free quiz questions (/quiz/bls). Drafts are visible outside production only, flagged
+ * "awaiting review"; the owner publishes them after checking (§10: owner-written material).
+ */
+export const quizQuestions = mysqlTable(
+  "quiz_questions",
+  {
+    id: id(),
+    quiz: varchar({ length: 32 }).notNull().default("bls"),
+    promptAr: text().notNull(),
+    promptEn: text(),
+    options: json().$type<QuizOption[]>().notNull(),
+    correctIndex: tinyint({ unsigned: true }).notNull(),
+    explanationAr: text(),
+    explanationEn: text(),
+    /** Where the fact comes from, for the owner's review (not shown to visitors). */
+    source: varchar({ length: 500 }),
+    status: mysqlEnum(QUIZ_STATUSES).notNull().default("draft"),
+    sort: smallint().notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("quiz_questions_quiz_idx").on(t.quiz, t.status, t.sort)],
+);

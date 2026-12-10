@@ -24,3 +24,7 @@ Running list (PROJECT_BRIEF §15.10). Code placeholders are marked `TODO(content
 - [ ] §16.9 VPS specs, and whether WordPress must stay on the same server during development (Phase 7).
 - [ ] **WhatsApp number (§16.3):** seeded as the brief's phone number (+966 55 488 9296). Confirm it is the WhatsApp number (admin → settings `contact.whatsapp`).
 - [ ] **Contact email:** unset, so the footer shows no email. Set `contact.email` in admin.
+- [ ] **BLS quiz (Ali's review):** 12 draft questions in `db/seed/quiz.ts`, based on the AHA 2020 guidelines (sources on every question). They show only in dev/staging (`SHOW_QUIZ_DRAFTS=1`), under a "draft" banner. Production shows "coming soon" until Ali reviews them and they are published.
+- [ ] **About page:** Ali's biography, credentials and photo (`app/[locale]/(site)/about/page.tsx`).
+- [ ] **Legal texts:** terms, privacy and refund policy (content_blocks `legal.terms`, `legal.privacy` and `legal.refund`). Until they exist, the pages show "in preparation". They need a legal review before launch.
+- [ ] **Contact form recipient:** `CONTACT_TO` in the env (Ali's email). Until it is set, messages are saved in `leads` and no email is sent.

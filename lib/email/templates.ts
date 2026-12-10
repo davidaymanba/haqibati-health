@@ -54,3 +54,29 @@ export function resetPasswordEmail(to: string, url: string, locale: Locale): Ema
     ),
   };
 }
+
+/** Owner notification for a contact-form message. The admin side is Arabic (§8). */
+export function contactNotificationEmail(
+  to: string,
+  input: { name: string; email: string; phone?: string; message: string; locale: Locale },
+): EmailMessage {
+  const t = translator("ar");
+  const brand = BRAND.ar;
+  const rows: [string, string][] = [
+    [t("contact.name"), input.name],
+    [t("contact.email"), input.email],
+    ...(input.phone ? ([[t("contact.phone"), input.phone]] as [string, string][]) : []),
+    [t("contact.locale"), input.locale],
+  ];
+  return {
+    to,
+    subject: t("contact.subject", { name: input.name }),
+    text: `${t("contact.intro", { brand })}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${input.message}`,
+    html: html(
+      "ar",
+      `<p>${escapeHtml(t("contact.intro", { brand }))}</p><ul>${rows
+        .map(([k, v]) => `<li><strong>${escapeHtml(k)}:</strong> <bdi>${escapeHtml(v)}</bdi></li>`)
+        .join("")}</ul><p style="white-space:pre-line">${escapeHtml(input.message)}</p>`,
+    ),
+  };
+}

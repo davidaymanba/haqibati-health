@@ -106,7 +106,15 @@
       "intro": "We received a request to reset your password. Click the link to choose a new one:",
       "cta": "Reset password"
     },
-    "ignore": "If you didn't request this, you can ignore this email."
+    "ignore": "If you didn't request this, you can ignore this email.",
+    "contact": {
+      "subject": "New contact-form message: {name}",
+      "intro": "A new message arrived through the {brand} contact form:",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "locale": "Site language"
+    }
   },
   "Auth": {
     "signInTitle": "Sign in",
@@ -385,5 +393,71 @@
     "body": "Online purchasing is coming soon. You can browse the products now, or contact us.",
     "shop": "Browse the shop",
     "contact": "Contact us"
+  },
+  "About": {
+    "title": "About Ali Aldakheel",
+    "metaDescription": "Ali Aldakheel: an instructor and consultant in resuscitation and health training, based in Saudi Arabia.",
+    "intro": "Ali Aldakheel is an instructor and consultant in resuscitation and health training, based in Saudi Arabia, and the founder of {brand}.",
+    "pending": "His professional background and credentials are being prepared.",
+    "cta": "Book a consultation"
+  },
+  "Contact": {
+    "title": "Contact us",
+    "metaDescription": "Contact {brand} through the form or WhatsApp.",
+    "intro": "Send your message and we will reply by email.",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Mobile (optional)",
+    "message": "Your message",
+    "send": "Send",
+    "sent": "Thank you, we received your message. We will reply soon.",
+    "orWhatsapp": "Or message us directly:",
+    "website": "Leave this field empty"
+  },
+  "Forms": {
+    "errors": {
+      "nameRequired": "Enter your name.",
+      "invalidEmail": "Enter a valid email address.",
+      "invalidPhone": "That mobile number is not valid.",
+      "messageTooShort": "The message is too short.",
+      "tooLong": "The text is too long.",
+      "invalid": "Check the details and try again.",
+      "rateLimited": "Too many attempts. Try again shortly.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "Legal": {
+    "terms": "Terms & conditions",
+    "privacy": "Privacy policy",
+    "refund": "Refund policy",
+    "pending": "This page is being prepared.",
+    "updated": "Last updated: {date}"
+  },
+  "Quiz": {
+    "title": "Free BLS practice quiz",
+    "metaDescription": "A free interactive quiz to review the basics of CPR (BLS), with an explanation for every answer.",
+    "intro": "Review the basics of resuscitation. Your score and explanations appear after you submit.",
+    "comingSoon": "The quiz is coming soon.",
+    "draftBanner": "Draft: these questions are awaiting Ali Aldakheel's review and are not shown on the live site.",
+    "question": "Question {n} of {total}",
+    "submit": "Show my score",
+    "unanswered": "{count, plural, one {# question is unanswered} other {# questions are unanswered}}",
+    "score": "Your score: {correct} of {total} ({percent}%)",
+    "bands": {
+      "excellent": "Excellent",
+      "good": "Good: review the questions you missed",
+      "review": "Worth reviewing the basics"
+    },
+    "correct": "Correct",
+    "wrong": "Incorrect",
+    "answer": "Correct answer: {answer}",
+    "retry": "Retake the quiz",
+    "practice": "Practice material for preparation. These are not official exam questions.",
+    "leadTitle": "Want new practice material?",
+    "leadBody": "Leave your email (optional) and we will send you new material.",
+    "email": "Email",
+    "consent": "I agree to receive emails about new material",
+    "leadSubmit": "Subscribe",
+    "leadDone": "Done, thank you."
   }
 }

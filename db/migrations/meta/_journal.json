@@ -15,6 +15,13 @@
       "when": 1796910667524,
       "tag": "0001_auth_id_length",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796927121474,
+      "tag": "0002_site_content",
+      "breakpoints": true
     }
   ]
 }

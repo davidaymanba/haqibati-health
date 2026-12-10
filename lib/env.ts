@@ -29,6 +29,12 @@ const serverSchema = publicSchema.extend({
   SMTP_URL: z.url().optional(),
   EMAIL_FROM: z.string().min(3),
 
+  // Contact form (Phase 3): where messages are emailed. Unset: they are only stored (leads).
+  CONTACT_TO: z.email().optional(),
+  // "1" shows draft quiz questions (flagged "awaiting review") in a production build, e.g. on
+  // staging. Read at build time like ENABLE_LAB. Never set it on the live site.
+  SHOW_QUIZ_DRAFTS: z.enum(["0", "1"]).optional(),
+
   // Motion lab (/[locale]/lab): always on in dev, opt-in in production (Phase 2).
   // Read at BUILD time: the page is prerendered, so set it for `next build`, not only `next start`.
   ENABLE_LAB: z.enum(["0", "1"]).optional(),
