@@ -80,3 +80,12 @@
     }
   }
 }
+
+/* Monitor-screen scanlines (§3.4): pure CSS, so product grids need no canvas per card. */
+@utility scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.025) 0 1px,
+    transparent 1px 3px
+  );
+}

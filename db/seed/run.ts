@@ -4,8 +4,8 @@ import type { MySql2Database } from "drizzle-orm/mysql2";
 import { sarToHalalas } from "@/lib/money";
 
 import type * as schemaModule from "../schema";
-import { categories, products, redirects } from "../schema";
-import { CATEGORY_SEED, PRODUCT_SEED, REDIRECT_SEED } from "./data";
+import { categories, products, redirects, siteSettings } from "../schema";
+import { CATEGORY_SEED, PRODUCT_SEED, REDIRECT_SEED, SETTINGS_SEED } from "./data";
 
 type Database = MySql2Database<typeof schemaModule>;
 
@@ -57,6 +57,14 @@ export async function seed(db: Database) {
         .insert(redirects)
         .values({ ...r, code: 301 })
         .onDuplicateKeyUpdate({ set: { toPath: r.toPath } });
+    }
+
+    for (const setting of SETTINGS_SEED) {
+      // Insert-only: a value already edited in admin wins.
+      await tx
+        .insert(siteSettings)
+        .values(setting)
+        .onDuplicateKeyUpdate({ set: { key: sql`${siteSettings.key}` } });
     }
   });
 

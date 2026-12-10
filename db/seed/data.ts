@@ -208,3 +208,14 @@ export const REDIRECT_SEED: { fromPath: string; toPath: string }[] = [
   { fromPath: "/contact-us/", toPath: "/ar/contact" },
   { fromPath: "/cart-online-course-v1/", toPath: "/ar/cart" },
 ];
+
+/**
+ * Initial site settings. Inserted only when missing: admin edits are never overwritten.
+ * - contact.phone is given in PROJECT_BRIEF §5.
+ * - TODO(content): contact.whatsapp assumes WhatsApp uses the same number (§16.3, to confirm).
+ *   Social links, email and stats stay unset until the owner provides them (§16.3, §16.7).
+ */
+export const SETTINGS_SEED: { key: string; value: unknown }[] = [
+  { key: "contact.phone", value: "+966554889296" },
+  { key: "contact.whatsapp", value: "+966554889296" },
+];

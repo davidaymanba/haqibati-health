@@ -22,3 +22,5 @@ Running list (PROJECT_BRIEF §15.10). Code placeholders are marked `TODO(content
 - [ ] §16.7 Real testimonials (with permission) and real stats (Phase 3).
 - [ ] §16.8 Paymob KSA credentials (test and live), Resend domain verification, Cloudflare R2 account (Phase 4).
 - [ ] §16.9 VPS specs, and whether WordPress must stay on the same server during development (Phase 7).
+- [ ] **WhatsApp number (§16.3):** seeded as the brief's phone number (+966 55 488 9296). Confirm it is the WhatsApp number (admin → settings `contact.whatsapp`).
+- [ ] **Contact email:** unset, so the footer shows no email. Set `contact.email` in admin.

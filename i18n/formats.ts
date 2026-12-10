@@ -8,5 +8,8 @@ import type { Formats } from "next-intl";
 export const formats = {
   number: {
     arab: { numberingSystem: "arab" },
+    /** Years and other ungrouped integers: `{year, number, plain}` / `{year, number, arabPlain}`. */
+    plain: { useGrouping: false },
+    arabPlain: { numberingSystem: "arab", useGrouping: false },
   },
 } satisfies Formats;

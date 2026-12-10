@@ -5,10 +5,12 @@ import { notFound } from "next/navigation";
 
 import { HeartbeatProvider } from "@/components/motion/heartbeat-provider";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { WhatsappButton } from "@/components/site/whatsapp-button";
 import { getDirection, routing } from "@/i18n/routing";
 import { BRAND } from "@/lib/brand";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/lib/public-env";
 import { fontVariables } from "@/lib/fonts";
 import { clientMessages } from "@/lib/i18n/client-messages";
 
@@ -55,6 +57,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
               <main id="main" className="flex-1">
                 {children}
               </main>
+              <SiteFooter />
+              <WhatsappButton />
             </HeartbeatProvider>
           </MotionProvider>
         </NextIntlClientProvider>

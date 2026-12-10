@@ -87,5 +87,72 @@
     "magnetButton": "Book a consultation",
     "threadTitle": "Scroll-driven pulse thread",
     "threadSection": "Section {n, number}"
+  },
+  "Nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "shop": "Shop",
+    "consultation": "Consultation",
+    "questions": "Questions",
+    "quiz": "Free BLS quiz",
+    "heartcode": "HeartCode",
+    "trainers": "Instructor prep",
+    "jadah": "Jadah",
+    "about": "About",
+    "contact": "Contact",
+    "cart": "Cart",
+    "account": "My account",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu"
+  },
+  "Footer": {
+    "label": "Site footer",
+    "explore": "Explore",
+    "help": "Help",
+    "legal": "Legal",
+    "contactTitle": "Contact",
+    "terms": "Terms & conditions",
+    "privacy": "Privacy policy",
+    "refund": "Refund policy",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "disclaimer": "{brand} is an independent website. It is not affiliated with, or endorsed by, the American Heart Association (AHA) or the Saudi Heart Association (SHA). Their names are used only to describe alignment with their guidelines.",
+    "rights": "© {year, number, plain} {brand}. All rights reserved.",
+    "social": "Follow us"
+  },
+  "Whatsapp": {
+    "label": "Message us on WhatsApp",
+    "greeting": "Hello, I have a question about {brand}"
+  },
+  "Catalog": {
+    "free": "Free",
+    "price": "Price",
+    "compareAt": "Price before discount",
+    "percentOff": "{n, number}% off",
+    "viewProduct": "View details",
+    "breadcrumbs": "Breadcrumb",
+    "types": {
+      "kit": "Course kit",
+      "file": "File",
+      "video": "Video",
+      "consultation": "Consultation",
+      "service": "Service",
+      "free": "Free"
+    },
+    "levels": {
+      "provider": "Provider",
+      "instructor": "Instructor"
+    },
+    "families": {
+      "aha": "AHA",
+      "sha": "SHA",
+      "questions": "Questions",
+      "video": "Videos",
+      "consultation": "Consultations",
+      "jadah": "Jadah"
+    },
+    "faqTitle": "Frequently asked questions"
   }
 }

@@ -134,5 +134,72 @@
     "magnetButton": "احجز استشارة",
     "threadTitle": "خيط النبض مع التمرير",
     "threadSection": "قسم {n, number, arab}"
+  },
+  "Nav": {
+    "label": "التنقل الرئيسي",
+    "home": "الرئيسية",
+    "shop": "المتجر",
+    "consultation": "الاستشارة",
+    "questions": "الأسئلة",
+    "quiz": "اختبار BLS المجاني",
+    "heartcode": "HeartCode",
+    "trainers": "تأهيل المدربين",
+    "jadah": "جادة",
+    "about": "من نحن",
+    "contact": "تواصل معنا",
+    "cart": "السلة",
+    "account": "حسابي",
+    "openMenu": "فتح القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "menu": "القائمة"
+  },
+  "Footer": {
+    "label": "تذييل الموقع",
+    "explore": "تصفّح",
+    "help": "مساعدة",
+    "legal": "قانوني",
+    "contactTitle": "تواصل",
+    "terms": "الشروط والأحكام",
+    "privacy": "سياسة الخصوصية",
+    "refund": "سياسة الاسترجاع",
+    "phone": "الهاتف",
+    "whatsapp": "واتساب",
+    "email": "البريد",
+    "disclaimer": "{brand} موقع مستقل، غير تابع لجمعية القلب الأمريكية (AHA) ولا للجمعية السعودية للقلب (SHA) ولا معتمد منهما. نذكر أسماءهما لوصف توافق المواد مع إرشاداتهما فقط.",
+    "rights": "© {year, number, arabPlain} {brand}. جميع الحقوق محفوظة.",
+    "social": "حساباتنا"
+  },
+  "Whatsapp": {
+    "label": "راسلنا على واتساب",
+    "greeting": "السلام عليكم، عندي استفسار عن {brand}"
+  },
+  "Catalog": {
+    "free": "مجاني",
+    "price": "السعر",
+    "compareAt": "السعر قبل الخصم",
+    "percentOff": "خصم {n, number, arab}٪",
+    "viewProduct": "عرض التفاصيل",
+    "breadcrumbs": "مسار التصفح",
+    "types": {
+      "kit": "حقيبة دورة",
+      "file": "ملف",
+      "video": "فيديو",
+      "consultation": "استشارة",
+      "service": "خدمة",
+      "free": "مجاني"
+    },
+    "levels": {
+      "provider": "مقدّم",
+      "instructor": "مدرب"
+    },
+    "families": {
+      "aha": "AHA",
+      "sha": "SHA",
+      "questions": "الأسئلة",
+      "video": "الفيديوهات",
+      "consultation": "الاستشارات",
+      "jadah": "جادة"
+    },
+    "faqTitle": "أسئلة شائعة"
   }
 }
