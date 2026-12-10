@@ -275,5 +275,115 @@
     "disclaimer": "This is a rhythm exercise only. It is not a substitute for certified resuscitation training.",
     "loading": "Loading the exercise…",
     "gaugeLabel": "Rhythm gauge"
+  },
+  "Shop": {
+    "title": "Shop",
+    "metaDescription": "Every resuscitation course-organizing kit in line with AHA and SHA guidelines, training videos, exam-preparation material and consultations.",
+    "intro": "Course kits, videos, preparation material and consultations, in one place.",
+    "filters": "Filter products",
+    "family": "Section",
+    "level": "Level",
+    "search": "Search",
+    "searchPlaceholder": "Search by product name",
+    "sort": "Sort",
+    "all": "All",
+    "apply": "Apply",
+    "reset": "Clear filters",
+    "sorts": {
+      "featured": "Recommended",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "newest": "Newest"
+    },
+    "count": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "empty": "No products match your selection.",
+    "loading": "Loading products…"
+  },
+  "Product": {
+    "buy": "Buy now",
+    "bookConsultation": "Book a session",
+    "audience": "Who is it for?",
+    "description": "About this product",
+    "format": "Format and delivery",
+    "delivery": {
+      "kit": "Digital files you download from your account once payment is complete.",
+      "file": "A digital file you download from your account once payment is complete.",
+      "video": "A video you watch from your account once purchased.",
+      "consultation": "A one-to-one online session: choose a time, then pay to confirm the booking.",
+      "service": "A digital service: you receive the next steps once payment is complete.",
+      "free": "Free: you receive an access link by email."
+    },
+    "descriptionPending": "The description of this product is being prepared.",
+    "related": "Related products",
+    "accreditation": "The content is prepared in line with {org} guidelines. {brand} is not affiliated with, or endorsed by, {org}.",
+    "certificates": "This product does not grant a certificate. Certificates are issued only by accredited training centers after the official course.",
+    "practice": "Practice material written by Ali Aldakheel for preparation. These are not official exam questions and do not guarantee a pass."
+  },
+  "Bag": {
+    "title": "What's in the kit?",
+    "intro": "Scroll to open the kit and see what's inside.",
+    "pending": "The list of contents for this kit is being prepared.",
+    "items": "{count, plural, =0 {No items} one {# item} other {# items}}",
+    "kinds": {
+      "slides": "Slides",
+      "form": "Form",
+      "checklist": "Checklist",
+      "template": "Template",
+      "record": "Record",
+      "guide": "Guide",
+      "video": "Video",
+      "other": "File"
+    },
+    "slides": "{count, plural, one {# slide} other {# slides}}",
+    "pages": "{count, plural, one {# page} other {# pages}}",
+    "preview": "Preview",
+    "ready": "Ready to download"
+  },
+  "Families": {
+    "questions": {
+      "title": "Exam preparation",
+      "intro": "Practice material for the BLS exam: a free interactive quiz and a practice-question file written by Ali Aldakheel. These are not official exam questions.",
+      "metaDescription": "A free BLS practice quiz and a practice-question file to prepare for the BLS exam.",
+      "quizCta": "Start the free quiz"
+    },
+    "heartcode": {
+      "title": "HeartCode preparation video",
+      "intro": "A preparation video to help you get ready for the HeartCode pathway. Watch it from your account once purchased.",
+      "metaDescription": "A preparation video for the HeartCode pathway."
+    },
+    "trainers": {
+      "title": "Instructor preparation",
+      "intro": "An instructor-preparation video, watched from your account once purchased.",
+      "metaDescription": "Instructor-preparation video for resuscitation courses."
+    },
+    "jadah": {
+      "title": "Jadah",
+      "intro": "Packages for auditing the ownership of digital projects.",
+      "metaDescription": "Jadah: digital-project ownership audit packages."
+    },
+    "consultation": {
+      "title": "One-to-one consultation",
+      "intro": "A 60-minute one-to-one online session with Ali Aldakheel to discuss organizing your courses or your training center.",
+      "metaDescription": "Book a 60-minute one-to-one online consultation on organizing resuscitation courses and health training.",
+      "howTitle": "How booking works",
+      "steps": {
+        "pick": "Choose an available time",
+        "pay": "Pay to confirm the booking",
+        "meet": "Receive the session link by email"
+      },
+      "bookingSoon": "Online booking is coming soon. For questions now, contact us on WhatsApp."
+    },
+    "products": "Products",
+    "faq": "Frequently asked questions",
+    "empty": "There are no products in this section yet."
+  },
+  "Pending": {
+    "cartTitle": "Cart",
+    "checkoutTitle": "Checkout",
+    "successTitle": "Payment complete",
+    "failedTitle": "Payment not completed",
+    "body": "Online purchasing is coming soon. You can browse the products now, or contact us.",
+    "shop": "Browse the shop",
+    "contact": "Contact us"
   }
 }
