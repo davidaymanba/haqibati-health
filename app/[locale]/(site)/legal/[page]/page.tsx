@@ -9,6 +9,7 @@ import type { TiptapDoc } from "@/db/schema/catalog";
 import { getContentBlock } from "@/lib/data/content";
 import { localized } from "@/lib/i18n/pick";
 import { LEGAL_PAGES, type LegalPage } from "@/lib/site/nav";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export function generateStaticParams() {
   return LEGAL_PAGES.map((page) => ({ page }));
@@ -24,7 +25,7 @@ export async function generateMetadata({
   const { page } = await params;
   if (!isLegalPage(page)) return {};
   const t = await getTranslations("Legal");
-  return { title: t(page) };
+  return pageMetadata({ href: `/legal/${page}`, title: t(page) });
 }
 
 async function LegalContent({ params }: { params: PageProps<"/[locale]/legal/[page]">["params"] }) {

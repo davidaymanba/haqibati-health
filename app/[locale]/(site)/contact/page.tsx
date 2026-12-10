@@ -8,10 +8,15 @@ import { BRAND } from "@/lib/brand";
 import { getSettings } from "@/lib/data/content";
 import { clientMessages } from "@/lib/i18n/client-messages";
 import { formatPhone, whatsappUrl } from "@/lib/settings/schema";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [t, locale] = await Promise.all([getTranslations("Contact"), getLocale()]);
-  return { title: t("title"), description: t("metaDescription", { brand: BRAND[locale] }) };
+  return pageMetadata({
+    href: "/contact",
+    title: t("title"),
+    description: t("metaDescription", { brand: BRAND[locale] }),
+  });
 }
 
 export default async function ContactPage() {

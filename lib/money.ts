@@ -43,3 +43,24 @@ export function percentOff(regular: number, sale: number): number {
   if (regular === 0 || sale >= regular) return 0;
   return Math.floor(((regular - sale) * 100) / regular);
 }
+
+/** Halalas → machine-readable SAR decimal ("299.00"), for JSON-LD and feeds. Integer math only. */
+export function halalasToDecimal(halalas: number): string {
+  assertHalalas(halalas);
+  return `${Math.floor(halalas / 100)}.${String(halalas % 100).padStart(2, "0")}`;
+}
+
+/**
+ * The bare SAR amount for contexts that can't render currency symbols or bidi marks (OG
+ * images): "٢٩٩" / "299", "٢٩٩٫٥٠" / "299.50". Wrap it in a message for the currency word.
+ */
+export function formatSarAmount(halalas: number, locale: Locale): string {
+  assertHalalas(halalas);
+  const whole = halalas % 100 === 0;
+  return new Intl.NumberFormat(locale === "ar" ? "ar-SA-u-nu-arab" : "en-SA", {
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: 2,
+  })
+    .format(halalas / 100)
+    .replace(/[؜‎‏]/g, "");
+}

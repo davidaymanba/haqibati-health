@@ -86,3 +86,15 @@ export function scoreRun(timestamps: readonly number[]): CprResult | null {
 export function gaugePosition(rate: number, min = 60, max = 160): number {
   return Math.min(1, Math.max(0, (rate - min) / (max - min)));
 }
+
+/** Highest rate the test can produce (presses closer than MIN_INTERVAL_MS are ignored). */
+export const MAX_SHARE_RATE = Math.round(60_000 / MIN_INTERVAL_MS);
+/** Lowest rate the test can produce (a pause over MAX_INTERVAL_MS restarts the run). */
+export const MIN_SHARE_RATE = Math.round(60_000 / MAX_INTERVAL_MS);
+
+/** Rate from a share URL segment (/rhythm/110), or null if it isn't one the test could produce. */
+export function parseShareRate(segment: string): number | null {
+  if (!/^\d{1,3}$/.test(segment)) return null;
+  const rate = Number(segment);
+  return rate >= MIN_SHARE_RATE && rate <= MAX_SHARE_RATE ? rate : null;
+}

@@ -7,6 +7,8 @@ import "./lib/env";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // proxy.ts handles trailing slashes itself, after legacy redirects (one hop for "/old-page/").
+  skipTrailingSlashRedirect: true,
   turbopack: {
     rules: {
       "*.css": {

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { ECGLine } from "@/components/motion/ecg-line";
+import { SiteJsonLd } from "@/components/seo/site-json-ld";
 import { Intro } from "@/components/site/home/intro";
+import { pageMetadata } from "@/lib/seo/metadata";
 import {
   ConsultationCta,
   CprSection,
@@ -18,12 +20,18 @@ import {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Home");
-  return { title: { absolute: t("metaTitle") }, description: t("metaDescription") };
+  return pageMetadata({
+    href: "/",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    absoluteTitle: true,
+  });
 }
 
 export default function HomePage() {
   return (
     <>
+      <SiteJsonLd />
       <Intro />
       <Hero />
       {/* §3.1.7: after the intro, the ECG runs down the page as a thread, pulsing per section. */}

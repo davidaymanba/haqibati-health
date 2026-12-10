@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { acceptPress, gaugePosition, liveRate, scoreRun, zoneOf } from "@/lib/cpr/rate";
+import {
+  acceptPress,
+  gaugePosition,
+  liveRate,
+  scoreRun,
+  zoneOf,
+  parseShareRate,
+} from "@/lib/cpr/rate";
 
 /** n presses every `ms` milliseconds. */
 const steady = (n: number, ms: number, start = 0) =>
@@ -60,5 +67,18 @@ describe("CPR rhythm", () => {
     expect(gaugePosition(110)).toBe(0.5);
     expect(gaugePosition(20)).toBe(0);
     expect(gaugePosition(400)).toBe(1);
+  });
+});
+
+describe("parseShareRate", () => {
+  it("accepts rates the test can produce", () => {
+    expect(parseShareRate("110")).toBe(110);
+    expect(parseShareRate("30")).toBe(30);
+    expect(parseShareRate("300")).toBe(300);
+  });
+  it("rejects out-of-range or malformed segments", () => {
+    for (const s of ["29", "301", "0", "-5", "110.5", "abc", "", "1100", "١١٠", "1e2"]) {
+      expect(parseShareRate(s)).toBeNull();
+    }
   });
 });

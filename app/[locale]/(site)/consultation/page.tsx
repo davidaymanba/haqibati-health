@@ -9,6 +9,9 @@ import { getProducts } from "@/lib/data/catalog";
 import { getFaqs, getSettings } from "@/lib/data/content";
 import { localized } from "@/lib/i18n/pick";
 import { whatsappUrl } from "@/lib/settings/schema";
+import { serviceLd } from "@/lib/seo/jsonld";
+import { JsonLd } from "@/components/seo/json-ld";
+import { priceView } from "@/lib/catalog/price";
 
 export const generateMetadata = () => familyMetadata("consultation");
 
@@ -31,8 +34,18 @@ export default async function ConsultationPage() {
   const product = products[0];
   const whatsapp = settings["contact.whatsapp"];
 
+  const price = product ? priceView(product, locale) : null;
+
   return (
     <>
+      <JsonLd
+        data={serviceLd(locale, {
+          name: t("title"),
+          description: t("metaDescription"),
+          href: "/consultation",
+          price: price?.kind === "paid" ? price.amount : null,
+        })}
+      />
       <Section title={t("title")} intro={t("intro")} headingLevel="h1">
         {product ? (
           <div className="flex max-w-xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5">

@@ -2,7 +2,7 @@
 
 import type Lenis from "lenis";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, Suspense, useContext, useEffect, useState } from "react";
 
 import { publicEnv } from "@/lib/public-env";
 import { gsapIfLoaded, loadGsap } from "@/lib/motion/gsap";
@@ -31,7 +31,6 @@ declare global {
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   const reducedMotion = useReducedMotion();
   const [lenis, setLenis] = useState<Lenis | null>(null);
-  const pathname = usePathname();
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -60,13 +59,6 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     };
   }, [reducedMotion]);
 
-  // After a client-side navigation the page height changes: re-measure.
-  useEffect(() => {
-    lenis?.resize();
-    const id = requestAnimationFrame(() => gsapIfLoaded()?.ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(id);
-  }, [pathname, lenis]);
-
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && publicEnv.NEXT_PUBLIC_MOTION_DEBUG !== "1") return;
     window.__motionDebug = {
@@ -75,5 +67,24 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  return <MotionContext value={{ lenis, reducedMotion }}>{children}</MotionContext>;
+  return (
+    <MotionContext value={{ lenis, reducedMotion }}>
+      {children}
+      {/* The pathname is request data on dynamic routes: keep it out of the static shell. */}
+      <Suspense fallback={null}>
+        <RemeasureOnNavigation lenis={lenis} />
+      </Suspense>
+    </MotionContext>
+  );
+}
+
+/** After a client-side navigation the page height changes: re-measure. */
+function RemeasureOnNavigation({ lenis }: { lenis: Lenis | null }) {
+  const pathname = usePathname();
+  useEffect(() => {
+    lenis?.resize();
+    const id = requestAnimationFrame(() => gsapIfLoaded()?.ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
+  }, [pathname, lenis]);
+  return null;
 }

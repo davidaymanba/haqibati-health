@@ -62,11 +62,18 @@ test("the scroll ECG draws as the thread scrolls", async ({ page }) => {
 });
 
 test("ScrollTriggers are cleaned up after leaving the lab", async ({ page }) => {
+  const triggers = () => page.evaluate(() => window.__motionDebug?.triggers() ?? -1);
+  // Baseline: the destination's own triggers on a fresh load (pages may have scroll effects).
+  await page.goto("/en/contact");
+  await page.waitForFunction(() => window.__motionDebug !== undefined);
+  await page.waitForTimeout(500);
+  const baseline = await triggers();
+
   await page.goto("/en/lab");
-  await page.waitForFunction(() => (window.__motionDebug?.triggers() ?? 0) > 0);
-  await page.locator("header a[href='/en']").first().click();
-  await expect(page).toHaveURL(/\/en$/);
-  await expect.poll(() => page.evaluate(() => window.__motionDebug?.triggers())).toBe(0);
+  await page.waitForFunction((min) => (window.__motionDebug?.triggers() ?? 0) > min, baseline);
+  await page.locator("a[href='/en/contact']").first().click();
+  await expect(page).toHaveURL(/\/en\/contact$/);
+  await expect.poll(triggers).toBe(baseline);
 });
 
 test.describe("prefers-reduced-motion: reduce", () => {

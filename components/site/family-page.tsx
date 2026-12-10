@@ -6,6 +6,7 @@ import { Section } from "@/components/site/section";
 import type { ProductCardData } from "@/lib/data/catalog";
 import { getFaqs } from "@/lib/data/content";
 import { localized } from "@/lib/i18n/pick";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export type FamilyKey = "questions" | "heartcode" | "trainers" | "jadah";
 
@@ -60,5 +61,9 @@ export async function FamilyPage({
 
 export async function familyMetadata(page: FamilyKey | "consultation") {
   const t = await getTranslations("Families");
-  return { title: t(`${page}.title`), description: t(`${page}.metaDescription`) };
+  return pageMetadata({
+    href: `/${page}`,
+    title: t(`${page}.title`),
+    description: t(`${page}.metaDescription`),
+  });
 }

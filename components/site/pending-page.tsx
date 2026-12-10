@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { Section } from "@/components/site/section";
 import { Link } from "@/i18n/navigation";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /** Placeholder for the commerce pages until Phase 4. noindex is set by each route. */
 export async function PendingPage({
@@ -34,5 +35,5 @@ export async function pendingMetadata(
   titleKey: "cartTitle" | "checkoutTitle" | "successTitle" | "failedTitle",
 ) {
   const t = await getTranslations("Pending");
-  return { title: t(titleKey), robots: { index: false, follow: false } };
+  return pageMetadata({ href: "/", title: t(titleKey), noindex: true });
 }

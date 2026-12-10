@@ -1,12 +1,14 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { Link } from "@/i18n/navigation";
+import { breadcrumbLd } from "@/lib/seo/jsonld";
 
 export type Crumb = { label: string; href?: string };
 
-/** Visible breadcrumb trail. JSON-LD BreadcrumbList is emitted separately (lib/seo/jsonld.ts). */
+/** Visible breadcrumb trail, plus its BreadcrumbList JSON-LD. */
 export async function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const t = await getTranslations("Catalog");
+  const [t, locale] = await Promise.all([getTranslations("Catalog"), getLocale()]);
   return (
     <nav aria-label={t("breadcrumbs")} className="text-sm text-muted">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -28,6 +30,7 @@ export async function Breadcrumbs({ items }: { items: Crumb[] }) {
           </li>
         ))}
       </ol>
+      <JsonLd data={breadcrumbLd(locale, items)} />
     </nav>
   );
 }

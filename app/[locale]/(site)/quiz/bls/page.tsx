@@ -7,10 +7,11 @@ import { Section } from "@/components/site/section";
 import { getQuizQuestions, showQuizDrafts } from "@/lib/data/quiz";
 import { clientMessages } from "@/lib/i18n/client-messages";
 import { localized } from "@/lib/i18n/pick";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Quiz");
-  return { title: t("title"), description: t("metaDescription") };
+  return pageMetadata({ href: "/quiz/bls", title: t("title"), description: t("metaDescription") });
 }
 
 export default async function BlsQuizPage() {

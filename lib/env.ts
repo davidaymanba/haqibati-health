@@ -38,6 +38,10 @@ const serverSchema = publicSchema.extend({
   // Motion lab (/[locale]/lab): always on in dev, opt-in in production (Phase 2).
   // Read at BUILD time: the page is prerendered, so set it for `next build`, not only `next start`.
   ENABLE_LAB: z.enum(["0", "1"]).optional(),
+
+  // "1" lets search engines crawl (robots.txt). Anything else disallows everything, so a
+  // staging server is never indexed. Set it on the live site only. Read at build time.
+  ALLOW_INDEXING: z.enum(["0", "1"]).optional(),
 });
 
 function formatIssues(error: z.ZodError): string {

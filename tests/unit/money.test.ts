@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatSar, percentOff, sarToHalalas } from "@/lib/money";
+import { formatSar, percentOff, halalasToDecimal, sarToHalalas } from "@/lib/money";
 
 describe("sarToHalalas", () => {
   it("converts exactly, without float drift", () => {
@@ -46,5 +46,22 @@ describe("percentOff", () => {
     expect(percentOff(10000, 10000)).toBe(0);
     expect(percentOff(10000, 12000)).toBe(0);
     expect(percentOff(0, 0)).toBe(0);
+  });
+});
+
+describe("halalasToDecimal", () => {
+  it("formats whole and fractional riyals with two decimals", () => {
+    expect(halalasToDecimal(29900)).toBe("299.00");
+    expect(halalasToDecimal(29950)).toBe("299.50");
+    expect(halalasToDecimal(5)).toBe("0.05");
+    expect(halalasToDecimal(0)).toBe("0.00");
+  });
+  it("round-trips with sarToHalalas", () => {
+    for (const h of [1, 99, 100, 12345, 99999999])
+      expect(sarToHalalas(halalasToDecimal(h))).toBe(h);
+  });
+  it("rejects invalid values", () => {
+    expect(() => halalasToDecimal(-1)).toThrow();
+    expect(() => halalasToDecimal(1.5)).toThrow();
   });
 });

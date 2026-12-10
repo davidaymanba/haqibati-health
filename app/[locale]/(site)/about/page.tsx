@@ -4,10 +4,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Section } from "@/components/site/section";
 import { Link } from "@/i18n/navigation";
 import { BRAND } from "@/lib/brand";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("About");
-  return { title: t("title"), description: t("metaDescription") };
+  return pageMetadata({ href: "/about", title: t("title"), description: t("metaDescription") });
 }
 
 /** TODO(content): biography, credentials and photo from the owner (CONTENT_TODO.md). */

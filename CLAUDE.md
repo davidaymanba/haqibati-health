@@ -54,6 +54,27 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 - Client messages: pass only what's needed with `clientMessages("Common", "Ns")` (`lib/i18n/client-messages.ts`) in a nested `NextIntlClientProvider`. Never ship all messages.
 - Numbers inside Arabic text: `{n, number, arab}` (format in `i18n/formats.ts`). Plain `ar` gives Western digits.
 
+## SEO (Phase 3.5)
+
+- Every indexable page's `generateMetadata` returns `pageMetadata({ href, title, description })` (`lib/seo/metadata.ts`). It adds the canonical URL, hreflang ar/en, `x-default` → ar, Open Graph and Twitter.
+  - Utility pages pass `noindex: true`.
+  - A page with its own `opengraph-image` file passes `ownImage: true`, otherwise the default card replaces it.
+- JSON-LD comes from the builders in `lib/seo/jsonld.ts`, rendered with `<JsonLd>`.
+  - `Breadcrumbs` and `FaqList` emit their own structured data.
+  - Never emit ratings, reviews or accreditation claims.
+- OG images use `renderOgCard` (`lib/seo/og.tsx`).
+  - Satori has no bidi support and measures Arabic wrongly. `og-text.ts` splits each line into direction runs and pre-shapes Arabic into presentation forms in visual order.
+  - Never pass raw text to `ImageResponse`.
+  - Avoid "/" and currency symbols in Arabic OG text.
+- Legacy URLs: rows in the `redirects` table are matched in `proxy.ts` before anything else.
+  - The table is cached in memory for 60s per process.
+  - `skipTrailingSlashRedirect` is on, and the proxy strips trailing slashes itself with a 308.
+- `robots.txt` blocks everything unless `ALLOW_INDEXING=1` at build time. Set it on the live site only.
+- Deploy notes (Phase 7):
+  - The `'use cache'` store is per process. With a PM2 cluster, either configure `cacheHandlers` or run a single instance.
+  - The DB must be reachable at build time, because pages are prerendered.
+  - The home intro's inline script needs a CSP hash.
+
 ## Rules
 
 - **No hard-coded user-facing strings.** Everything goes through `messages/{ar,en}.json`. Every user-facing DB field is bilingual.

@@ -12,6 +12,9 @@ import { RichText } from "@/components/site/rich-text";
 import { BRAND } from "@/lib/brand";
 import { getProduct, getProductSlugs, getRelatedProducts } from "@/lib/data/catalog";
 import { localized, pick } from "@/lib/i18n/pick";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { productLd } from "@/lib/seo/jsonld";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export async function generateStaticParams() {
   const slugs = await getProductSlugs();
@@ -29,7 +32,7 @@ export async function generateMetadata({
     pick(product, "seoDescription", locale).value ||
     localized(product, "shortDesc", locale) ||
     undefined;
-  return { title, description };
+  return pageMetadata({ href: `/shop/${slug}`, title, description, ownImage: true });
 }
 
 const ORG: Partial<Record<string, string>> = { aha: "AHA", sha: "SHA" };
@@ -84,6 +87,21 @@ async function ProductContent({
 
   return (
     <article>
+      <JsonLd
+        data={productLd(locale, {
+          slug: product.slug,
+          title,
+          description: shortDesc || null,
+          category: localized(
+            { categoryNameAr: product.categoryNameAr, categoryNameEn: product.categoryNameEn },
+            "categoryName",
+            locale,
+          ),
+          regularPrice: product.regularPrice,
+          salePrice: product.salePrice,
+          image: product.ogImage,
+        })}
+      />
       <div className="mx-auto max-w-6xl space-y-6 px-6 pt-10 pb-12">
         <Breadcrumbs
           items={[

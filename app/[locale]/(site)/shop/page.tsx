@@ -7,10 +7,11 @@ import { ShopFiltersForm } from "@/components/site/catalog/shop-filters";
 import { Section } from "@/components/site/section";
 import { parseShopFilters } from "@/lib/catalog/filters";
 import { getProducts } from "@/lib/data/catalog";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Shop");
-  return { title: t("title"), description: t("metaDescription") };
+  return pageMetadata({ href: "/shop", title: t("title"), description: t("metaDescription") });
 }
 
 async function ShopResults({

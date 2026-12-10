@@ -240,7 +240,8 @@
       "consultation": "Consultations",
       "jadah": "Jadah"
     },
-    "faqTitle": "Frequently asked questions"
+    "faqTitle": "Frequently asked questions",
+    "ogPrice": "SAR {amount}"
   },
   "Intro": {
     "label": "Site intro",
@@ -459,5 +460,13 @@
     "consent": "I agree to receive emails about new material",
     "leadSubmit": "Subscribe",
     "leadDone": "Done, thank you."
+  },
+  "Rhythm": {
+    "title": "CPR compression rhythm",
+    "heading": "Compression rate in this attempt: {rate}/min",
+    "body": "The right chest-compression rate is 100–120 per minute. Try the exercise and find your rhythm.",
+    "cta": "Try the rhythm exercise",
+    "eyebrow": "CPR rhythm exercise",
+    "unit": "compressions per minute"
   }
 }
