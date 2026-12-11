@@ -29,5 +29,21 @@ services:
       - "1025:1025" # SMTP
       - "8025:8025" # Web UI: http://localhost:8025
 
+  # S3-compatible stand-in for Cloudflare R2, used by tests and e2e (never the real bucket).
+  # RustFS, because the MinIO images are no longer published on Docker Hub.
+  s3:
+    image: rustfs/rustfs:latest
+    restart: unless-stopped
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # Console: http://localhost:9001 (devaccess / devsecret123)
+    environment:
+      RUSTFS_ACCESS_KEY: devaccess
+      RUSTFS_SECRET_KEY: devsecret123
+      RUSTFS_CONSOLE_ENABLE: "true"
+    volumes:
+      - s3-data:/data
+
 volumes:
   mysql-data:
+  s3-data:

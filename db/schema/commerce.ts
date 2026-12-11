@@ -86,6 +86,11 @@ export const orders = mysqlTable(
     paymobOrderId: varchar({ length: 64 }),
     paymobTransactionId: varchar({ length: 64 }),
     paidAt: utc(),
+    /**
+     * Set when a paid order needs the owner's attention, e.g. "slot_taken": the consultation
+     * hold expired and the slot was booked by someone else before the payment arrived.
+     */
+    flag: varchar({ length: 64 }),
     /** Set when imported from WooCommerce (Phase 6). */
     legacyId: varchar({ length: 64 }),
     createdAt: createdAt(),
@@ -98,6 +103,12 @@ export const orders = mysqlTable(
     index("orders_paymob_order_idx").on(t.paymobOrderId),
   ],
 );
+
+/** Source of human-readable order numbers: HQ-{id}. AUTO_INCREMENT starts at 10001. */
+export const orderNumbers = mysqlTable("order_numbers", {
+  id: int({ unsigned: true }).autoincrement().primaryKey(),
+  createdAt: createdAt(),
+});
 
 export const orderItems = mysqlTable(
   "order_items",

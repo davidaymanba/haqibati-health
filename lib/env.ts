@@ -9,6 +9,11 @@ import { z } from "zod";
  * listed in lib/public-env.ts, which client components import (it carries no Zod).
  */
 
+/** Optional variable where an empty value (`KEY=` in .env) counts as unset. */
+function optional<T extends z.ZodType>(schema: T) {
+  return z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
+}
+
 const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
   // "1" exposes window.__motionDebug in a production build (Playwright only).
@@ -28,6 +33,35 @@ const serverSchema = publicSchema.extend({
   // Email (Phase 1: SMTP to Mailpit in dev. Phase 4 adds Resend.)
   SMTP_URL: z.url().optional(),
   EMAIL_FROM: z.string().min(3),
+
+  // Resend (Phase 4). Unset: emails go through SMTP_URL (Mailpit in dev).
+  RESEND_API_KEY: optional(z.string().startsWith("re_")),
+  // Where staff notifications (new order, new booking) are sent. Unset: none are sent.
+  ADMIN_NOTIFY_TO: optional(z.email()),
+
+  // Paymob KSA (Phase 4). Optional at boot so the site runs without payments configured;
+  // lib/paymob/config.ts throws a clear error when checkout needs them.
+  PAYMOB_MODE: z.enum(["test", "live"]).default("test"),
+  PAYMOB_BASE_URL: z.url().default("https://ksa.paymob.com"),
+  PAYMOB_CHECKOUT_URL: z.url().default("https://ksa.checkout.paymob.com"),
+  PAYMOB_SECRET_KEY: optional(z.string().min(10)),
+  PAYMOB_PUBLIC_KEY: optional(z.string().min(10)),
+  PAYMOB_HMAC_SECRET: optional(z.string().min(10)),
+  // Comma-separated integration ids (card, Apple Pay, STC Pay…), e.g. "12345,12346".
+  PAYMOB_INTEGRATION_IDS: optional(
+    z.string().regex(/^\d+(,\d+)*$/, "Comma-separated integration ids"),
+  ),
+
+  // Cloudflare R2 (Phase 4): private bucket, presigned URLs only. R2_ENDPOINT overrides the
+  // account endpoint (MinIO in tests). Optional at boot; lib/storage/r2.ts throws when needed.
+  R2_ACCOUNT_ID: optional(z.string().min(1)),
+  R2_ACCESS_KEY_ID: optional(z.string().min(1)),
+  R2_SECRET_ACCESS_KEY: optional(z.string().min(1)),
+  R2_BUCKET: optional(z.string().min(3)),
+  R2_ENDPOINT: optional(z.url()),
+
+  // Protects /api/cron/* (expired holds, stale orders, email retries). Phase 7 schedules it.
+  CRON_SECRET: optional(z.string().min(24, "Generate with: openssl rand -hex 24")),
 
   // Contact form (Phase 3): where messages are emailed. Unset: they are only stored (leads).
   CONTACT_TO: z.email().optional(),
