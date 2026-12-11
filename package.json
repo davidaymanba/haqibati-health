@@ -16,6 +16,7 @@
     "db:seed": "tsx --env-file=.env.local db/seed/index.ts",
     "db:studio": "node --env-file=.env.local ./node_modules/drizzle-kit/bin.cjs studio",
     "create-owner": "tsx --env-file=.env.local scripts/create-owner.ts",
+    "upload-product-file": "tsx --env-file=.env.local scripts/upload-product-file.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"

@@ -42,3 +42,14 @@ export const passwordConfirmSchema = z.object({
 export type MagicLinkInput = z.infer<typeof magicLinkSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+
+/**
+ * Where to return after signing in. Only these internal pages are accepted (never a full URL),
+ * so the parameter cannot become an open redirect.
+ */
+export function safeNextPath(value: string | null | undefined): string {
+  return value &&
+    /^\/(checkout|cart|consultation|account(\/(orders|downloads|videos|bookings))?)$/.test(value)
+    ? value
+    : "/account";
+}

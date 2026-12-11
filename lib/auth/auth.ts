@@ -45,7 +45,7 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 10,
     sendResetPassword: async ({ user, url }, request) => {
-      await sendEmail(resetPasswordEmail(user.email, url, localeFromRequest(request)));
+      await sendEmail(await resetPasswordEmail(user.email, url, localeFromRequest(request)));
     },
   },
 
@@ -103,7 +103,7 @@ export const auth = betterAuth({
         const locale = metadata?.locale
           ? toLocale(metadata.locale)
           : localeFromRequest(ctx?.request);
-        await sendEmail(magicLinkEmail(email, url, locale));
+        await sendEmail(await magicLinkEmail(email, url, locale));
       },
     }),
     nextCookies(), // must stay last

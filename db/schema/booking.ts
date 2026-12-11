@@ -59,9 +59,13 @@ export const bookings = mysqlTable(
   "bookings",
   {
     id: id(),
+    /**
+     * Not unique: an unpaid booking whose hold expired keeps its row, and the slot can be held
+     * again by someone else. Only one booking per slot is confirmed: confirming requires the
+     * atomic open/held → booked update on consultation_slots (lib/booking/hold.ts).
+     */
     slotId: ref()
       .notNull()
-      .unique()
       .references(() => consultationSlots.id, { onDelete: "restrict" }),
     orderId: ref().references(() => orders.id, { onDelete: "set null" }),
     userId: userRef().references(() => user.id, { onDelete: "set null" }),
@@ -72,11 +76,16 @@ export const bookings = mysqlTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("bookings_user_idx").on(t.userId), index("bookings_status_idx").on(t.status)],
+  (t) => [
+    index("bookings_user_idx").on(t.userId),
+    index("bookings_status_idx").on(t.status),
+    index("bookings_slot_idx").on(t.slotId),
+    index("bookings_order_idx").on(t.orderId),
+  ],
 );
 
-export const consultationSlotsRelations = relations(consultationSlots, ({ one }) => ({
-  booking: one(bookings, { fields: [consultationSlots.id], references: [bookings.slotId] }),
+export const consultationSlotsRelations = relations(consultationSlots, ({ many }) => ({
+  bookings: many(bookings),
 }));
 export const bookingsRelations = relations(bookings, ({ one }) => ({
   slot: one(consultationSlots, { fields: [bookings.slotId], references: [consultationSlots.id] }),

@@ -16,7 +16,9 @@ export const idSchema = z.uuid();
  * (with a leading +) are accepted as typed (§7.1).
  */
 export function normalizePhone(raw: string): string | null {
-  const digits = raw.replace(/[\s()-]/g, "").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660));
+  const digits = raw
+    .replace(/[\s()-]/g, "")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660));
   const saudi = /^(?:\+?966|00966|0)?(5\d{8})$/.exec(digits);
   if (saudi) return `+966${saudi[1]}`;
   if (/^(?:\+|00)[1-9]\d{6,14}$/.test(digits)) return `+${digits.replace(/^(\+|00)/, "")}`;

@@ -29,6 +29,13 @@
       "when": 1796995345962,
       "tag": "0003_commerce",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796995660754,
+      "tag": "0004_booking_slot_not_unique",
+      "breakpoints": true
     }
   ]
 }

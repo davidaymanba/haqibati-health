@@ -113,7 +113,10 @@ describe("allocate", () => {
 
   it("always sums to the discount and never exceeds a line", () => {
     for (let i = 0; i < 200; i++) {
-      const amounts = Array.from({ length: 1 + (i % 5) }, (_, k) => ((i * 7919 + k * 104729) % 90000) + 1);
+      const amounts = Array.from(
+        { length: 1 + (i % 5) },
+        (_, k) => ((i * 7919 + k * 104729) % 90000) + 1,
+      );
       const sum = amounts.reduce((a, b) => a + b, 0);
       const discount = (i * 31337) % (sum + 1);
       const parts = allocate(discount, amounts);

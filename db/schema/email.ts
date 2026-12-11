@@ -32,7 +32,9 @@ export const emailOutbox = mysqlTable(
     status: mysqlEnum(OUTBOX_STATUSES).notNull().default("pending"),
     attempts: int({ unsigned: true }).notNull().default(0),
     lastError: varchar({ length: 1000 }),
-    nextAttemptAt: utc().notNull().$defaultFn(() => new Date()),
+    nextAttemptAt: utc()
+      .notNull()
+      .$defaultFn(() => new Date()),
     sentAt: utc(),
     createdAt: createdAt(),
   },

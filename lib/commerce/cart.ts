@@ -10,6 +10,7 @@ import { cartItems, carts, products } from "@/db/schema";
 import { getSession } from "@/lib/auth/guards";
 import { env } from "@/lib/env";
 
+import { ownedProductIds } from "./library";
 import { unitPriceOf } from "./pricing";
 
 /**
@@ -92,7 +93,10 @@ export async function findCart(): Promise<{ id: string } | null> {
     if (!mine) {
       // Adopt the guest cart: it becomes the user's cart.
       if (!guest.userId) {
-        await db.update(carts).set({ userId }).where(and(eq(carts.id, guest.id), isNull(carts.userId)));
+        await db
+          .update(carts)
+          .set({ userId })
+          .where(and(eq(carts.id, guest.id), isNull(carts.userId)));
         return guest;
       }
     } else if (!guest.userId || guest.userId === userId) {
@@ -122,8 +126,13 @@ export async function ensureCart(): Promise<{ id: string }> {
   return { id };
 }
 
-/** Lines with live prices. Products that are no longer purchasable are dropped from the cart. */
+/**
+ * Lines with live prices. Products that are no longer purchasable, or that the signed-in
+ * customer already owns, are dropped from the cart.
+ */
 export async function cartLines(cartId: string): Promise<CartLine[]> {
+  const session = await getSession();
+  const owned = session ? await ownedProductIds(session.user.id) : new Set<string>();
   const rows = await db
     .select({
       itemId: cartItems.id,
@@ -142,7 +151,10 @@ export async function cartLines(cartId: string): Promise<CartLine[]> {
     .orderBy(asc(cartItems.createdAt));
 
   const stale = rows.filter(
-    (r) => r.status !== "published" || !(CART_TYPES as readonly string[]).includes(r.type),
+    (r) =>
+      r.status !== "published" ||
+      !(CART_TYPES as readonly string[]).includes(r.type) ||
+      owned.has(r.productId),
   );
   if (stale.length > 0) {
     await db.delete(cartItems).where(
@@ -173,13 +185,7 @@ export async function getCart(): Promise<Cart | null> {
 
 export async function cartCount(): Promise<number> {
   const cart = await findCart();
-  if (!cart) return 0;
-  const rows = await db
-    .select({ id: cartItems.id })
-    .from(cartItems)
-    .innerJoin(products, eq(products.id, cartItems.productId))
-    .where(and(eq(cartItems.cartId, cart.id), eq(products.status, "published")));
-  return rows.length;
+  return cart ? (await cartLines(cart.id)).length : 0;
 }
 
 export type AddResult = { ok: true } | { ok: false; error: "notFound" | "notPurchasable" };

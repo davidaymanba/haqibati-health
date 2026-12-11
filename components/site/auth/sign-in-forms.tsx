@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -12,6 +13,7 @@ import { authErrorKey } from "@/lib/auth/errors";
 import {
   type MagicLinkInput,
   magicLinkSchema,
+  safeNextPath,
   type SignInInput,
   signInSchema,
 } from "@/lib/validation/auth";
@@ -30,9 +32,16 @@ export function SignInForms() {
   const t = useTranslations("Auth");
   const locale = useLocale();
   const router = useRouter();
+  const params = useSearchParams();
+  // Checkout sends customers here with ?next=/checkout&email=… (existing account, §7.1).
+  const next = safeNextPath(params.get("next"));
+  const prefill = params.get("email") ?? "";
   const [alert, setAlert] = useState<string | null>(null);
 
-  const magic = useForm<MagicLinkInput>({ resolver: zodResolver(magicLinkSchema) });
+  const magic = useForm<MagicLinkInput>({
+    resolver: zodResolver(magicLinkSchema),
+    defaultValues: { email: prefill },
+  });
   const password = useForm<SignInInput>({ resolver: zodResolver(signInSchema) });
 
   const err = (key?: string) => (key ? t(`errors.${key as ErrorKey}`) : undefined);
@@ -41,7 +50,7 @@ export function SignInForms() {
     setAlert(null);
     const { error } = await authClient.signIn.magicLink({
       email,
-      callbackURL: `/${locale}/account`,
+      callbackURL: `/${locale}${next}`,
       metadata: { locale },
     });
     if (error) return setAlert(err(authErrorKey(error)) ?? null);
@@ -55,7 +64,7 @@ export function SignInForms() {
       const key = authErrorKey(error);
       return setAlert(err(key === "invalidCode" ? "generic" : key) ?? null);
     }
-    router.push("/account");
+    router.push(next);
     router.refresh();
   });
 

@@ -48,7 +48,7 @@ export async function submitContact(locale: string, input: unknown): Promise<For
   if (env.CONTACT_TO) {
     try {
       await sendEmail(
-        contactNotificationEmail(env.CONTACT_TO, {
+        await contactNotificationEmail(env.CONTACT_TO, {
           name: data.name,
           email: data.email,
           phone: data.phone || undefined,

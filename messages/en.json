@@ -114,6 +114,56 @@
       "email": "Email",
       "phone": "Phone",
       "locale": "Site language"
+    },
+    "footer": "{brand} · {domain} — Questions? Reply to this email or write to us from the contact page.",
+    "greeting": "Hello {name},",
+    "free": "Free",
+    "order": {
+      "subject": "Your order {number} is confirmed — {brand}",
+      "subjectFree": "Your order {number} is ready — {brand}",
+      "intro": "Thank you! We received the payment for order {number}, and everything is ready.",
+      "introFree": "Your order {number} is ready. No payment was needed.",
+      "discount": "Discount",
+      "discountWithCode": "Discount ({code})",
+      "total": "Total",
+      "downloads": "Your files are ready to download from “My downloads” in your account.",
+      "videos": "Your video is available from “My videos” in your account.",
+      "service": "We'll contact you by email or phone to get started.",
+      "booking": "The details of your consultation are in a separate email, with a file to add it to your calendar.",
+      "cta": "Open my account",
+      "newAccount": "We created an account for {email} so your purchases are in one place. To sign in, choose “Email me a sign-in link”: no password needed.",
+      "signIn": "Sign in with {email} to reach your purchases."
+    },
+    "booking": {
+      "subject": "Your consultation {number} is booked — {brand}",
+      "intro": "Your consultation is confirmed. Here are the details:",
+      "when": "When",
+      "duration": "Duration",
+      "durationValue": "60 minutes",
+      "timeZone": "Time zone",
+      "timeZoneValue": "Riyadh time (GMT+3)",
+      "topic": "Topic",
+      "linkLater": "We'll send you the meeting link before the session.",
+      "linkReady": "Your meeting link is ready:",
+      "join": "Join the meeting",
+      "calendar": "The session is attached as a calendar file.",
+      "updatedSubject": "Update to your booking {number} — {brand}",
+      "updatedIntro": "We updated your consultation details:"
+    },
+    "admin": {
+      "subject": "New order {number} — {total}",
+      "bookingSubject": "New consultation booking {number} — {when}",
+      "number": "Order",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "locale": "Site language",
+      "items": "Products",
+      "bookingAt": "Consultation",
+      "total": "Total",
+      "slotTaken": "Warning: the hold expired before the payment arrived, and the slot was booked by another customer. Contact the customer to pick a new time or refund.",
+      "addLink": "Add the meeting link in the dashboard to send it to the customer.",
+      "cta": "Open the dashboard"
     }
   },
   "Auth": {
@@ -427,7 +477,9 @@
       "tooLong": "The text is too long.",
       "invalid": "Check the details and try again.",
       "rateLimited": "Too many attempts. Try again shortly.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "invalidCoupon": "This coupon code is not valid.",
+      "topicRequired": "Briefly describe what you'd like to discuss."
     }
   },
   "Legal": {
@@ -484,5 +536,51 @@
     "discountWithCode": "Discount ({code})",
     "total": "Total",
     "free": "Free"
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Mobile number",
+    "coupon": "Coupon code (optional)",
+    "applyCoupon": "Apply",
+    "website": "Website",
+    "couponApplied": "Coupon applied: {discount} off. New total: {total}.",
+    "pay": "Pay securely",
+    "getFree": "Get it free",
+    "payNote": "You'll continue to Paymob's secure payment page (mada, Visa, Mastercard, Apple Pay, STC Pay). We email your order confirmation after payment.",
+    "freeNote": "No payment needed. We'll email you the access link.",
+    "signInRequired": "There is already an account for {email}. Sign in first so the purchase is added to your account. You can sign in with an email link, no password needed.",
+    "signIn": "Sign in",
+    "errors": {
+      "invalid": "Please check your details and try again.",
+      "rateLimited": "Too many attempts. Please try again shortly.",
+      "generic": "Something went wrong. Please try again or contact us.",
+      "empty": "Your cart is empty.",
+      "invalidCoupon": "This coupon code doesn't exist.",
+      "inactive": "This coupon is not active.",
+      "notStarted": "This coupon hasn't started yet.",
+      "expired": "This coupon has expired.",
+      "exhausted": "This coupon has been fully used.",
+      "minTotal": "Your order is below this coupon's minimum.",
+      "notApplicable": "This coupon doesn't apply to the items in your cart.",
+      "paymentsUnavailable": "Online payment is unavailable right now. Please contact us to complete your order.",
+      "paymentStart": "We couldn't open the payment page. Please try again shortly."
+    }
+  },
+  "Result": {
+    "successTitle": "Order complete",
+    "success": "Thank you! Your order number is {number}.",
+    "emailSent": "We've emailed you the details. Your purchases are in your account.",
+    "toAccount": "Go to my account",
+    "toShop": "Back to the shop",
+    "confirmingTitle": "Confirming your payment…",
+    "confirming": "We received order {number} and are waiting for the bank to confirm the payment. This page updates itself in a few seconds.",
+    "slotTaken": "Your hold on the time slot expired before the payment completed, and another customer booked it. We'll contact you within one business day to pick a new time or refund you.",
+    "failedTitle": "Payment not completed",
+    "failed": "You were not charged for this attempt. Your items are still in the cart, so you can try again.",
+    "failedOrder": "Attempt reference: {number}",
+    "retry": "Try again",
+    "contact": "Contact us"
   }
 }
