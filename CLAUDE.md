@@ -9,7 +9,7 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 
 - `pnpm dev`: dev server. `pnpm build` / `pnpm start`: production build and server.
 - `pnpm lint`, `pnpm typecheck` (runs `next typegen` first), `pnpm format` / `pnpm format:check`.
-- `pnpm test` (Vitest, `tests/**/*.test.ts`, needs Docker MySQL). `pnpm test:e2e` (Playwright, `tests/e2e/*.spec.ts`): builds and serves on :3002 with `ENABLE_LAB=1` and `NEXT_PUBLIC_MOTION_DEBUG=1`.
+- `pnpm test` (Vitest, `tests/**/*.test.ts`, needs Docker MySQL + RustFS: `docker compose up -d`). `pnpm test:e2e` (Playwright, `tests/e2e/*.spec.ts`): builds and serves on :3002 with `ENABLE_LAB=1` and `NEXT_PUBLIC_MOTION_DEBUG=1`.
 
 ## Stack notes (verified 2026-12)
 
@@ -94,6 +94,31 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
   - `budget` covers the initial JS.
   - Hidden route copies (React Activity) exist in the DOM, so scope locators to visible elements.
   - The contact test writes a lead (`e2e-contact@example.test`) to the dev DB.
+
+## Commerce (Phase 4)
+
+- **Request-time DB reads call `await connection()` first** (`findCart`, `requireSession`, `orderResult`, `BookingSection`). Partial Prefetching prerenders with cookies, and mysql2's `Date.now()` then throws. A dynamic section streams in, so briefly both copies are in the DOM: e2e fills fields through `locator("visible=true")`.
+- Prices are always read from the DB. `priceCart` (`lib/commerce/pricing.ts`) is pure and tested. Coupon discounts are spread over lines by largest remainder, and `priceSnapshot` stores the net line price.
+- Buyer: signed in → their account. Guest with a new email → a passwordless customer is created on payment. Guest whose email has an account → must sign in first (owner decision).
+- **Fulfilment** is `fulfillOrder` (`lib/commerce/orders.ts`) inside one transaction. It flips the status with a compare-and-set, so it runs once, then: grants, coupon use, slot confirm (`flag = "slot_taken"` if lost), cart cleanup, emails. A total of 0 fulfils immediately.
+- **Idempotency** is compare-and-set UPDATEs checked with `affectedRows` (`db/tx.ts`), never read-then-write. The same applies to grants, holds and the outbox claim.
+- **Paymob KSA** (`lib/paymob/`):
+  - Intention API at `ksa.paymob.com/v1/intention/` (amount in halalas, items must sum to the total). Unified Checkout uses `publicKey` + `clientSecret`.
+  - The webhook (`/api/paymob/webhook`) verifies HMAC-SHA512 over the 20 documented fields (`?hmac=`), checks amount and currency, and records `payment_events` keyed `paymob:txn:{id}:{state}` inside the fulfil transaction.
+  - `/api/paymob/return` only displays: it verifies, then redirects to success/failed. The success page reads the DB and auto-refreshes while pending.
+  - Never switch `PAYMOB_MODE` to live without the owner's approval (Phase 7).
+- **Emails** go through a transactional outbox (`email_outbox`, `lib/email/outbox.ts`), enqueued in the same transaction and delivered by `after()` and the cron. `after()` alone is best-effort. Templates are React Email (`react-email` 6, `lib/email/templates.tsx`, `emails/layout.tsx`); the text comes from the `Email` messages namespace in the order's locale.
+- **Downloads:**
+  - `/api/download/[grantId]` → `consumeGrant` (one atomic UPDATE: owner, paid, `downloads_used < max`, not expired) → 302 to a 5-minute presigned URL.
+  - Files are added with `pnpm upload-product-file <slug> <path>` (magic-byte check, 500 MB, versioned).
+  - Locally S3 is RustFS (`compose.yaml`, :9000, region `us-east-1`); R2 uses region `auto`. Tests never touch the real bucket.
+- **Booking** (`lib/booking/`):
+  - Slots are generated from `availability_rules` in Riyadh time (+3, no DST).
+  - A hold lasts 15 min (atomic `holdSlot`) and is confirmed by the webhook.
+  - Customers receive an `.ics`.
+- **Cron:** `POST /api/cron/cleanup` with `Bearer $CRON_SECRET`, every 5 min on the VPS (Phase 7). It releases holds, cancels pending orders older than 2h, and retries the outbox.
+- Videos (`lib/commerce/videos.ts`): YouTube unlisted (nocookie) and Bunny embeds, shown only in `/account/videos`. The Phase 7 CSP needs `frame-src` for youtube-nocookie and Bunny.
+- e2e (`tests/e2e/commerce.spec.ts`) runs against RustFS and a Paymob mock (`paymob-mock.mjs` on :3998), signing webhooks with the test HMAC secret. With real sandbox keys in `.env.local` it uses real Paymob. Emails are checked in Mailpit (:8025).
 
 ## Rules
 
