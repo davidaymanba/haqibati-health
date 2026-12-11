@@ -20,7 +20,8 @@ async function Orders() {
   const t = await getTranslations("Account");
   const { user } = await requireSession(locale);
   const list = await userOrders(user.id);
-  if (list.length === 0) return <EmptyState message={t("noOrders")} cta={{ href: "/shop", label: t("browse") }} />;
+  if (list.length === 0)
+    return <EmptyState message={t("noOrders")} cta={{ href: "/shop", label: t("browse") }} />;
   return (
     <ul className="space-y-4">
       {list.map((o) => (
@@ -30,11 +31,19 @@ async function Orders() {
               {o.number}
             </span>
             <span className="text-sm text-muted">{formatDay(o.paidAt ?? o.createdAt, locale)}</span>
-            <span className="rounded-full border border-line px-2.5 py-0.5 text-xs">{t(`status.${o.status}`)}</span>
+            <span className="rounded-full border border-line px-2.5 py-0.5 text-xs">
+              {t(`status.${o.status}`)}
+            </span>
           </div>
           <ul className="space-y-1 text-sm">
             {o.items.map((i) => (
-              <li key={i.id}>{localized({ titleAr: i.titleSnapshotAr, titleEn: i.titleSnapshotEn }, "title", locale)}</li>
+              <li key={i.id}>
+                {localized(
+                  { titleAr: i.titleSnapshotAr, titleEn: i.titleSnapshotEn },
+                  "title",
+                  locale,
+                )}
+              </li>
             ))}
           </ul>
           <p className="mt-3 font-semibold tabular-nums">

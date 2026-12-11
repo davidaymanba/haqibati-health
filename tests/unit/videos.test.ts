@@ -4,7 +4,11 @@ import { videoEmbed, youtubeId } from "@/lib/commerce/videos";
 
 describe("videoEmbed", () => {
   it("accepts YouTube ids and URLs, privacy-enhanced embed", () => {
-    for (const ref of ["dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"]) {
+    for (const ref of [
+      "dQw4w9WgXcQ",
+      "https://youtu.be/dQw4w9WgXcQ",
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    ]) {
       expect(youtubeId(ref)).toBe("dQw4w9WgXcQ");
     }
     expect(videoEmbed("youtube_unlisted", "dQw4w9WgXcQ")).toEqual({

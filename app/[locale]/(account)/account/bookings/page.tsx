@@ -19,7 +19,9 @@ async function Bookings() {
   const { user } = await requireSession(locale);
   const list = await userBookings(user.id);
   if (list.length === 0) {
-    return <EmptyState message={t("noBookings")} cta={{ href: "/consultation", label: t("bookNow") }} />;
+    return (
+      <EmptyState message={t("noBookings")} cta={{ href: "/consultation", label: t("bookNow") }} />
+    );
   }
   return (
     <ul className="space-y-4">

@@ -15,7 +15,13 @@ const HREF: Record<AccountTab, string> = {
 };
 
 /** Customer area frame: h1, section nav, and the session-reading content inside <Suspense>. */
-export async function AccountShell({ active, children }: { active: AccountTab; children: React.ReactNode }) {
+export async function AccountShell({
+  active,
+  children,
+}: {
+  active: AccountTab;
+  children: React.ReactNode;
+}) {
   const t = await getTranslations("Account");
   return (
     <div className="mx-auto max-w-4xl px-6 py-16">
@@ -28,7 +34,9 @@ export async function AccountShell({ active, children }: { active: AccountTab; c
                 href={HREF[tab]}
                 aria-current={tab === active ? "page" : undefined}
                 className={`block border-b-2 px-3 py-2 text-sm whitespace-nowrap ${
-                  tab === active ? "border-vital-green text-foreground" : "border-transparent text-muted hover:text-foreground"
+                  tab === active
+                    ? "border-vital-green text-foreground"
+                    : "border-transparent text-muted hover:text-foreground"
                 }`}
               >
                 {t(`tabs.${tab}`)}
@@ -42,12 +50,21 @@ export async function AccountShell({ active, children }: { active: AccountTab; c
   );
 }
 
-export function EmptyState({ message, cta }: { message: string; cta?: { href: string; label: string } }) {
+export function EmptyState({
+  message,
+  cta,
+}: {
+  message: string;
+  cta?: { href: string; label: string };
+}) {
   return (
     <div className="space-y-4 rounded-2xl border border-dashed border-line p-8 text-center">
       <p className="text-muted">{message}</p>
       {cta ? (
-        <Link href={cta.href} className="inline-block rounded-md border border-line px-4 py-2 hover:bg-surface">
+        <Link
+          href={cta.href}
+          className="inline-block rounded-md border border-line px-4 py-2 hover:bg-surface"
+        >
           {cta.label}
         </Link>
       ) : null}

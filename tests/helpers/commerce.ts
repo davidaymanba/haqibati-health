@@ -104,7 +104,9 @@ export function paymobCallback(
 export async function cleanupFixtures() {
   const [category] = await db.select().from(categories).where(eq(categories.slug, "test-commerce"));
   if (!category) return;
-  const ids = (await db.select({ id: products.id }).from(products).where(eq(products.categoryId, category.id))).map((p) => p.id);
+  const ids = (
+    await db.select({ id: products.id }).from(products).where(eq(products.categoryId, category.id))
+  ).map((p) => p.id);
   if (ids.length > 0) {
     await db.update(orderItems).set({ productId: null }).where(inArray(orderItems.productId, ids));
     await db.delete(products).where(inArray(products.id, ids));

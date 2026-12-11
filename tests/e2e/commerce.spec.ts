@@ -52,7 +52,12 @@ async function latestOrder(email: string) {
 }
 
 /** Plays Paymob: the processed callback (server → server), then the response redirect (browser). */
-async function completePayment(page: Page, request: APIRequestContext, email: string, success = true) {
+async function completePayment(
+  page: Page,
+  request: APIRequestContext,
+  email: string,
+  success = true,
+) {
   const order = await latestOrder(email);
   const txnId = 300_000_000 + Math.floor(Math.random() * 1_000_000_000);
   const obj = {
@@ -89,7 +94,9 @@ async function completePayment(page: Page, request: APIRequestContext, email: st
     } else query.set(k, String(v));
   }
   query.set("hmac", signHmac(responseHmacString(query), HMAC_SECRET));
-  await page.goto(`/api/paymob/return?ref=${order.id}&lang=${page.url().includes("/en/") ? "en" : "ar"}&${query}`);
+  await page.goto(
+    `/api/paymob/return?ref=${order.id}&lang=${page.url().includes("/en/") ? "en" : "ar"}&${query}`,
+  );
   return order;
 }
 
@@ -110,7 +117,9 @@ async function waitForMail(request: APIRequestContext, to: string, subject: RegE
   await expect
     .poll(
       async () => {
-        const res = await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+        const res = await request.get(
+          `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`,
+        );
         const { messages } = (await res.json()) as { messages: MailSummary[] };
         found = messages.find((m) => subject.test(m.Subject));
         return Boolean(found);
@@ -121,7 +130,11 @@ async function waitForMail(request: APIRequestContext, to: string, subject: RegE
   return found!;
 }
 
-async function fillCheckout(page: Page, email: string, labels: { name: RegExp; email: RegExp; phone: RegExp }) {
+async function fillCheckout(
+  page: Page,
+  email: string,
+  labels: { name: RegExp; email: RegExp; phone: RegExp },
+) {
   await visible(page.getByLabel(labels.name)).fill("E2E Buyer");
   await visible(page.getByLabel(labels.email)).fill(email);
   await visible(page.getByLabel(labels.phone)).fill("0554889296");
@@ -148,7 +161,10 @@ test.describe("commerce", () => {
     await freshIp(page);
   });
 
-  test("buys a kit as a guest: pay, confirmation email, sign in, download, limit", async ({ page, request }) => {
+  test("buys a kit as a guest: pay, confirmation email, sign in, download, limit", async ({
+    page,
+    request,
+  }) => {
     const email = uniqueEmail("kit");
     await page.goto("/ar/shop/bls-aha");
     await page.getByRole("button", { name: "اشترِ الآن" }).click();
@@ -184,12 +200,13 @@ test.describe("commerce", () => {
 
     // Use up the remaining downloads: the link disappears and the route refuses.
     const conn = await db();
-    await conn.query(
-      "UPDATE download_grants SET downloads_used = max_downloads WHERE email = ?",
-      [email],
-    );
+    await conn.query("UPDATE download_grants SET downloads_used = max_downloads WHERE email = ?", [
+      email,
+    ]);
     await page.reload();
-    await expect(page.locator("#main").getByRole("link", { name: "تحميل", exact: true })).toHaveCount(0);
+    await expect(
+      page.locator("#main").getByRole("link", { name: "تحميل", exact: true }),
+    ).toHaveCount(0);
     const refused = await page.request.get(href, { maxRedirects: 0 });
     expect(refused.headers()["location"]).toContain("error=exhausted");
 
@@ -219,7 +236,10 @@ test.describe("commerce", () => {
     await waitForMail(request, email, /is ready/);
   });
 
-  test("books a consultation: hold, pay, confirmation with a calendar file", async ({ page, request }) => {
+  test("books a consultation: hold, pay, confirmation with a calendar file", async ({
+    page,
+    request,
+  }) => {
     const email = uniqueEmail("book");
     await page.goto("/ar/consultation#book");
     const book = page.locator("#book");

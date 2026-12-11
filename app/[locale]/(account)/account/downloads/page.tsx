@@ -41,15 +41,25 @@ async function Downloads({ searchParams }: { searchParams: Promise<{ error?: str
             const expired = d.expiresAt !== null && d.expiresAt <= now;
             const usable = left > 0 && !expired;
             return (
-              <li key={d.grantId} className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5">
+              <li
+                key={d.grantId}
+                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5"
+              >
                 <div className="space-y-1">
-                  <p className="font-medium">{localized({ titleAr: d.titleAr, titleEn: d.titleEn }, "title", locale)}</p>
+                  <p className="font-medium">
+                    {localized({ titleAr: d.titleAr, titleEn: d.titleEn }, "title", locale)}
+                  </p>
                   <p className="text-sm text-muted" dir="auto">
                     {d.filename}
                   </p>
                   <p className="text-sm text-muted">
-                    {t("downloadsLeft", { left: number.format(left), max: number.format(d.maxDownloads) })}
-                    {d.expiresAt ? ` · ${t("expires", { date: formatDay(d.expiresAt, locale) })}` : ""}
+                    {t("downloadsLeft", {
+                      left: number.format(left),
+                      max: number.format(d.maxDownloads),
+                    })}
+                    {d.expiresAt
+                      ? ` · ${t("expires", { date: formatDay(d.expiresAt, locale) })}`
+                      : ""}
                   </p>
                 </div>
                 {usable ? (
@@ -62,7 +72,9 @@ async function Downloads({ searchParams }: { searchParams: Promise<{ error?: str
                     {t("download")}
                   </a>
                 ) : (
-                  <span className="text-sm text-muted">{expired ? t("downloadErrors.expired") : t("downloadErrors.exhausted")}</span>
+                  <span className="text-sm text-muted">
+                    {expired ? t("downloadErrors.expired") : t("downloadErrors.exhausted")}
+                  </span>
                 )}
               </li>
             );
@@ -74,7 +86,11 @@ async function Downloads({ searchParams }: { searchParams: Promise<{ error?: str
   );
 }
 
-export default function DownloadsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default function DownloadsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   return (
     <AccountShell active="downloads">
       <Downloads searchParams={searchParams} />

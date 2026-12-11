@@ -34,4 +34,6 @@ export const PAYMOB_ENV: Record<string, string> = REAL_PAYMOB
     };
 
 /** The HMAC secret the server under test verifies with. */
-export const HMAC_SECRET = REAL_PAYMOB ? process.env.PAYMOB_HMAC_SECRET! : PAYMOB_ENV.PAYMOB_HMAC_SECRET!;
+export const HMAC_SECRET = REAL_PAYMOB
+  ? process.env.PAYMOB_HMAC_SECRET!
+  : PAYMOB_ENV.PAYMOB_HMAC_SECRET!;

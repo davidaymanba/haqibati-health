@@ -1,4 +1,9 @@
-import { CreateBucketCommand, HeadBucketCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  CreateBucketCommand,
+  HeadBucketCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import mysql from "mysql2/promise";
 
 import { E2E_FILES, E2E_S3 } from "./commerce-env";
@@ -24,12 +29,22 @@ export default async function globalSetup() {
   try {
     await db.query("DELETE FROM product_files WHERE r2_key LIKE 'e2e/%'");
     for (const { slug, filename } of E2E_FILES) {
-      const [rows] = await db.query<mysql.RowDataPacket[]>("SELECT id FROM products WHERE slug = ?", [slug]);
+      const [rows] = await db.query<mysql.RowDataPacket[]>(
+        "SELECT id FROM products WHERE slug = ?",
+        [slug],
+      );
       const productId = rows[0]?.id as string | undefined;
       if (!productId) throw new Error(`e2e: product ${slug} is missing; run pnpm db:seed`);
       const body = Buffer.from(`%PDF-1.4\n% e2e fixture for ${slug}\n%%EOF\n`);
       const key = `e2e/${slug}/${filename}`;
-      await s3.send(new PutObjectCommand({ Bucket: E2E_S3.bucket, Key: key, Body: body, ContentType: "application/pdf" }));
+      await s3.send(
+        new PutObjectCommand({
+          Bucket: E2E_S3.bucket,
+          Key: key,
+          Body: body,
+          ContentType: "application/pdf",
+        }),
+      );
       await db.query(
         "INSERT INTO product_files (id, product_id, r2_key, filename, size, mime, version, created_at) VALUES (UUID(), ?, ?, ?, ?, 'application/pdf', 1, UTC_TIMESTAMP(3))",
         [productId, key, filename, body.length],

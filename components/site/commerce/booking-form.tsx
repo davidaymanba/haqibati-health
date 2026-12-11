@@ -12,7 +12,8 @@ import { type BookingInput, bookingSchema } from "@/lib/validation/commerce";
 
 export type BookingDay = { day: string; label: string; slots: { iso: string; label: string }[] };
 
-type FieldError = "nameRequired" | "invalidEmail" | "invalidPhone" | "invalidCoupon" | "tooLong" | "topicRequired";
+type FieldError =
+  "nameRequired" | "invalidEmail" | "invalidPhone" | "invalidCoupon" | "tooLong" | "topicRequired";
 type ActionError =
   | "invalid"
   | "rateLimited"
@@ -92,7 +93,9 @@ export function BookingForm({
                 setSlot(null);
               }}
               className={`shrink-0 rounded-md border px-3 py-2 text-sm transition-colors ${
-                d.day === day ? "border-vital-green bg-surface text-foreground" : "border-line text-muted hover:text-foreground"
+                d.day === day
+                  ? "border-vital-green bg-surface text-foreground"
+                  : "border-line text-muted hover:text-foreground"
               }`}
             >
               {d.label}
@@ -139,7 +142,12 @@ export function BookingForm({
             </Link>
           </div>
         ) : null}
-        <Field label={checkout("name")} autoComplete="name" error={fieldErr(form.formState.errors.name?.message)} {...form.register("name")} />
+        <Field
+          label={checkout("name")}
+          autoComplete="name"
+          error={fieldErr(form.formState.errors.name?.message)}
+          {...form.register("name")}
+        />
         <Field
           label={checkout("email")}
           type="email"
@@ -158,8 +166,16 @@ export function BookingForm({
           error={fieldErr(form.formState.errors.phone?.message)}
           {...form.register("phone")}
         />
-        <Field label={t("topic")} error={fieldErr(form.formState.errors.topic?.message)} {...form.register("topic")} />
-        <TextareaField label={t("notes")} error={fieldErr(form.formState.errors.notes?.message)} {...form.register("notes")} />
+        <Field
+          label={t("topic")}
+          error={fieldErr(form.formState.errors.topic?.message)}
+          {...form.register("topic")}
+        />
+        <TextareaField
+          label={t("notes")}
+          error={fieldErr(form.formState.errors.notes?.message)}
+          {...form.register("notes")}
+        />
         <Field
           label={checkout("coupon")}
           autoComplete="off"

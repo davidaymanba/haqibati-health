@@ -18,7 +18,12 @@ export async function runCleanup(now = new Date()) {
     await db
       .update(orders)
       .set({ status: "cancelled" })
-      .where(and(eq(orders.status, "pending"), lt(orders.createdAt, new Date(now.getTime() - STALE_ORDER_MS)))),
+      .where(
+        and(
+          eq(orders.status, "pending"),
+          lt(orders.createdAt, new Date(now.getTime() - STALE_ORDER_MS)),
+        ),
+      ),
   );
   const emails = await deliverOutbox({ now, limit: 100 });
   return { holdsReleased, ordersCancelled, emailsSent: emails.sent, emailsFailed: emails.failed };

@@ -23,7 +23,10 @@ export type BookingActionResult = CheckoutActionResult | { ok: false; error: "un
  * Consultation booking (§7.5): hold the slot for 15 minutes under a new booking id, create the
  * order + pending booking, then pay. The webhook books the slot and confirms the booking.
  */
-export async function bookConsultation(locale: string, input: unknown): Promise<BookingActionResult> {
+export async function bookConsultation(
+  locale: string,
+  input: unknown,
+): Promise<BookingActionResult> {
   const lang = localeSchema.safeParse(locale);
   const parsed = bookingRequestSchema.safeParse(input);
   if (!lang.success || !parsed.success) return { ok: false, error: "invalid" };

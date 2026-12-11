@@ -82,7 +82,10 @@ export async function seed(db: Database) {
     }
 
     // Only into an empty table: once the owner sets real hours in admin, the seed never touches them.
-    const [anyRule] = await tx.select({ id: availabilityRules.id }).from(availabilityRules).limit(1);
+    const [anyRule] = await tx
+      .select({ id: availabilityRules.id })
+      .from(availabilityRules)
+      .limit(1);
     if (!anyRule) await tx.insert(availabilityRules).values(AVAILABILITY_SEED);
 
     for (const q of QUIZ_SEED) {

@@ -18,15 +18,13 @@ const MIN = 60_000;
 beforeAll(async () => {
   await db.delete(availabilityRules);
   // Every day 17:00–20:00 Riyadh → three slots a day.
-  await db
-    .insert(availabilityRules)
-    .values(
-      Array.from({ length: 7 }, (_, weekday) => ({
-        weekday,
-        startMinute: 17 * 60,
-        endMinute: 20 * 60,
-      })),
-    );
+  await db.insert(availabilityRules).values(
+    Array.from({ length: 7 }, (_, weekday) => ({
+      weekday,
+      startMinute: 17 * 60,
+      endMinute: 20 * 60,
+    })),
+  );
 });
 
 afterAll(cleanupFixtures);

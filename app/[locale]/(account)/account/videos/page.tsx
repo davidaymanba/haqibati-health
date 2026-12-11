@@ -19,7 +19,8 @@ async function Videos() {
   const t = await getTranslations("Account");
   const { user } = await requireSession(locale);
   const list = await userVideos(user.id);
-  if (list.length === 0) return <EmptyState message={t("noVideos")} cta={{ href: "/shop", label: t("browse") }} />;
+  if (list.length === 0)
+    return <EmptyState message={t("noVideos")} cta={{ href: "/shop", label: t("browse") }} />;
   return (
     <ul className="space-y-10">
       {list.map((v) => {
@@ -40,7 +41,12 @@ async function Videos() {
                 />
               </div>
             ) : embed?.kind === "link" ? (
-              <a href={embed.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              <a
+                href={embed.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4"
+              >
                 {t("watch")}
               </a>
             ) : (

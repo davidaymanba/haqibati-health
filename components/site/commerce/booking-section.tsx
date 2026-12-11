@@ -23,7 +23,9 @@ export async function BookingSection() {
     slots: starts.map((s) => ({ iso: s.toISOString(), label: formatTime(s, locale) })),
   }));
   return (
-    <NextIntlClientProvider messages={await clientMessages("Common", "Booking", "Checkout", "Forms")}>
+    <NextIntlClientProvider
+      messages={await clientMessages("Common", "Booking", "Checkout", "Forms")}
+    >
       <BookingForm
         days={days}
         defaults={{ name: session?.user.name ?? "", email: session?.user.email ?? "" }}

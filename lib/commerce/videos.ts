@@ -29,12 +29,16 @@ export function videoEmbed(provider: VideoProvider, ref: string): VideoEmbed | n
   switch (provider) {
     case "youtube_unlisted": {
       const id = youtubeId(ref);
-      return id ? { kind: "iframe", src: `https://www.youtube-nocookie.com/embed/${id}?rel=0` } : null;
+      return id
+        ? { kind: "iframe", src: `https://www.youtube-nocookie.com/embed/${id}?rel=0` }
+        : null;
     }
     case "bunny": {
       // "libraryId/videoId". Token-signed URLs arrive with the Bunny integration.
       const match = /^(\d+)\/([0-9a-f-]{36})$/i.exec(ref);
-      return match ? { kind: "iframe", src: `https://iframe.mediadelivery.net/embed/${match[1]}/${match[2]}` } : null;
+      return match
+        ? { kind: "iframe", src: `https://iframe.mediadelivery.net/embed/${match[1]}/${match[2]}` }
+        : null;
     }
     case "url":
       return /^https:\/\//.test(ref) ? { kind: "link", href: ref } : null;
