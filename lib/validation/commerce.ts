@@ -53,3 +53,8 @@ export const bookingSchema = checkoutSchema.extend({
   notes: z.string().trim().max(2000, { error: "tooLong" }).optional().or(z.literal("")),
 });
 export type BookingInput = z.infer<typeof bookingSchema>;
+
+export const bookingRequestSchema = bookingSchema.extend({
+  startsAt: z.iso.datetime({ offset: false }),
+});
+export type BookingRequestInput = z.infer<typeof bookingRequestSchema>;

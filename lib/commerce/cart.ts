@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 import { db } from "@/db";
 import { cartItems, carts, products } from "@/db/schema";
@@ -83,6 +84,9 @@ export async function mergeGuestCart(guestCartId: string, userCartId: string): P
  * Merges a leftover guest cart into the signed-in user's cart.
  */
 export async function findCart(): Promise<{ id: string } | null> {
+  // Per-visitor data: keep it out of every prerender, including runtime prefetches (where
+  // cookies exist but the MySQL driver's clock reads are not allowed).
+  await connection();
   const [session, token] = await Promise.all([getSession(), guestToken()]);
   const guest = token ? await cartByToken(token) : undefined;
   if (!session) return guest && !guest.userId ? guest : null;

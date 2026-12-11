@@ -44,7 +44,7 @@ function s3(): S3Client {
   if (!client) {
     const { endpoint } = config();
     client = new S3Client({
-      region: "auto",
+      region: env.R2_ENDPOINT ? "us-east-1" : "auto", // R2 uses "auto"; local S3 servers need a real name
       endpoint,
       forcePathStyle: Boolean(env.R2_ENDPOINT), // local S3 servers need path-style URLs
       credentials: {

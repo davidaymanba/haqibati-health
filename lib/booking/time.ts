@@ -59,3 +59,13 @@ export function formatTime(at: Date, locale: Locale): string {
 export function formatSlot(at: Date, locale: Locale): string {
   return `${formatDay(at, locale)} — ${formatTime(at, locale)}`;
 }
+
+/** Compact day label for pickers: "الأحد ١٤ ديسمبر" / "Sun 14 Dec". */
+export function formatDayShort(at: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: TIME_ZONE,
+    weekday: locale === "ar" ? "long" : "short",
+    day: "numeric",
+    month: locale === "ar" ? "long" : "short",
+  }).format(at);
+}

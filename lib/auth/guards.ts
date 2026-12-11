@@ -1,6 +1,7 @@
 import "server-only";
 
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
@@ -16,6 +17,7 @@ export const getSession = cache(async () => auth.api.getSession({ headers: await
 
 /** For customer pages: redirects to sign-in when signed out. */
 export async function requireSession(locale: Locale) {
+  await connection(); // per-user page: never prerendered, not even for a runtime prefetch
   const session = await getSession();
   if (!session) redirect(`/${locale}/auth/sign-in`);
   return session;

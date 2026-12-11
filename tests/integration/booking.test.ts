@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { db } from "@/db";
 import { availabilityRules, blockedDates, bookings, consultationSlots, orders } from "@/db/schema";
@@ -8,7 +8,7 @@ import { riyadhDay } from "@/lib/booking/time";
 import { createOrder } from "@/lib/commerce/orders";
 import { handleProcessedCallback } from "@/lib/paymob/webhook";
 
-import { makeProduct, paymobCallback, uniqueEmail } from "../helpers/commerce";
+import { cleanupFixtures, makeProduct, paymobCallback, uniqueEmail } from "../helpers/commerce";
 
 const SECRET = process.env.PAYMOB_HMAC_SECRET!;
 // A fixed "now" far from today's real slots, so other tests' holds never interfere.
@@ -28,6 +28,8 @@ beforeAll(async () => {
       })),
     );
 });
+
+afterAll(cleanupFixtures);
 
 async function bookOrder(startsAt: Date, now: Date) {
   const consultation = await makeProduct("consultation", 50000);
@@ -146,5 +148,28 @@ describe("slot holds", () => {
       .from(consultationSlots)
       .where(eq(consultationSlots.id, slotId));
     expect(slot?.status).toBe("booked");
+  });
+});
+
+describe("cleanup", () => {
+  it("cancels abandoned orders but a late payment still fulfils them", async () => {
+    const { runCleanup, STALE_ORDER_MS } = await import("@/lib/commerce/cleanup");
+    const kit = await makeProduct("kit", 1000);
+    const created = await createOrder({
+      locale: "ar",
+      name: "Late",
+      email: uniqueEmail("late"),
+      phone: null,
+      userId: null,
+      lines: [kit],
+    });
+    if (!created.ok) throw new Error(created.error);
+    const result = await runCleanup(new Date(Date.now() + STALE_ORDER_MS + MIN));
+    expect(result.ordersCancelled).toBeGreaterThanOrEqual(1);
+    const [cancelled] = await db.select().from(orders).where(eq(orders.id, created.order.id));
+    expect(cancelled?.status).toBe("cancelled");
+
+    const { body, hmac } = paymobCallback(created.order);
+    expect((await handleProcessedCallback(body, hmac, SECRET)).result).toBe("fulfilled");
   });
 });

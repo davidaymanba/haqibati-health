@@ -433,20 +433,12 @@
         "pay": "Pay to confirm the booking",
         "meet": "Receive the session link by email"
       },
-      "bookingSoon": "Online booking is coming soon. For questions now, contact us on WhatsApp."
+      "bookTitle": "Book your session",
+      "questions": "A question before booking?"
     },
     "products": "Products",
     "faq": "Frequently asked questions",
     "empty": "There are no products in this section yet."
-  },
-  "Pending": {
-    "cartTitle": "Cart",
-    "checkoutTitle": "Checkout",
-    "successTitle": "Payment complete",
-    "failedTitle": "Payment not completed",
-    "body": "Online purchasing is coming soon. You can browse the products now, or contact us.",
-    "shop": "Browse the shop",
-    "contact": "Contact us"
   },
   "About": {
     "title": "About Ali Aldakheel",
@@ -582,5 +574,63 @@
     "failedOrder": "Attempt reference: {number}",
     "retry": "Try again",
     "contact": "Contact us"
+  },
+  "Booking": {
+    "day": "Choose a day",
+    "time": "Choose a time",
+    "timeZoneNote": "Times are in Riyadh time (GMT+3). Sessions last 60 minutes.",
+    "topic": "What would you like to discuss?",
+    "notes": "More details (optional)",
+    "holdNote": "We hold the time for 15 minutes while you pay. The booking is confirmed after payment, and the confirmation with a calendar file is emailed to you.",
+    "submit": "Book and pay",
+    "pickTime": "Please choose a time first.",
+    "unavailable": "That time is no longer available. Please choose another.",
+    "noSlots": "No times are available right now. Contact us to arrange a session."
+  },
+  "Account": {
+    "navLabel": "Account sections",
+    "tabs": {
+      "overview": "My account",
+      "orders": "My orders",
+      "downloads": "My downloads",
+      "videos": "My videos",
+      "bookings": "My bookings"
+    },
+    "browse": "Browse the shop",
+    "bookNow": "Book a consultation",
+    "free": "Free",
+    "noOrders": "No orders yet.",
+    "noDownloads": "No files to download yet.",
+    "noVideos": "No videos yet.",
+    "noBookings": "No bookings yet.",
+    "status": {
+      "pending": "Awaiting payment",
+      "paid": "Paid",
+      "failed": "Payment not completed",
+      "refunded": "Refunded",
+      "cancelled": "Cancelled"
+    },
+    "bookingStatus": {
+      "pending": "Awaiting confirmation",
+      "confirmed": "Confirmed",
+      "done": "Done",
+      "no_show": "Missed",
+      "cancelled": "Cancelled"
+    },
+    "download": "Download",
+    "downloadsLeft": "{left} of {max} downloads left",
+    "expires": "expires {date}",
+    "downloadsNote": "Each download link works for 5 minutes after you click it. Need more downloads? Contact us.",
+    "downloadErrors": {
+      "notFound": "This file isn't available in your account.",
+      "exhausted": "All downloads of this file have been used. Contact us if you need more.",
+      "expired": "The download period for this file has ended.",
+      "rateLimited": "Too many downloads in a short time. Please try again shortly."
+    },
+    "watch": "Watch the video",
+    "videoPending": "The video is being prepared and will appear here soon.",
+    "timeZone": "Riyadh time (GMT+3)",
+    "join": "Join the meeting",
+    "linkLater": "You'll receive the meeting link before the session."
   }
 }

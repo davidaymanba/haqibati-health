@@ -1,7 +1,9 @@
 import { CalendarClock, CreditCard, Video } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Suspense } from "react";
 
 import { Price } from "@/components/site/catalog/price";
+import { BookingSection } from "@/components/site/commerce/booking-section";
 import { familyMetadata } from "@/components/site/family-page";
 import { FaqList } from "@/components/site/faq-list";
 import { Section } from "@/components/site/section";
@@ -21,7 +23,7 @@ const STEPS = [
   { key: "meet", Icon: Video },
 ] as const;
 
-/** Consultation sales page (§5). The booking calendar arrives in Phase 4. */
+/** Consultation sales page (§5) with the booking calendar (§7.5). */
 export default async function ConsultationPage() {
   const [t, fam, locale, products, faqs, settings] = await Promise.all([
     getTranslations("Families.consultation"),
@@ -68,9 +70,9 @@ export default async function ConsultationPage() {
             </li>
           ))}
         </ol>
-        <p className="mt-8 flex flex-wrap items-center gap-4 text-muted">
-          {t("bookingSoon")}
-          {whatsapp ? (
+        {whatsapp ? (
+          <p className="mt-8 flex flex-wrap items-center gap-4 text-muted">
+            {t("questions")}
             <a
               href={whatsappUrl(whatsapp)}
               target="_blank"
@@ -79,8 +81,13 @@ export default async function ConsultationPage() {
             >
               WhatsApp
             </a>
-          ) : null}
-        </p>
+          </p>
+        ) : null}
+      </Section>
+      <Section id="book" title={t("bookTitle")} className="pt-0 sm:pt-0">
+        <Suspense fallback={<div className="min-h-[100svh]" />}>
+          <BookingSection />
+        </Suspense>
       </Section>
       {faqs.length > 0 ? (
         <Section id="faq" title={fam("faq")}>

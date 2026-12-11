@@ -219,3 +219,13 @@ export const SETTINGS_SEED: { key: string; value: unknown }[] = [
   { key: "contact.phone", value: "+966554889296" },
   { key: "contact.whatsapp", value: "+966554889296" },
 ];
+
+/**
+ * TODO(content): Ali's real consultation hours (Riyadh time). Placeholder so booking can be
+ * tested: Sunday–Thursday, 17:00–21:00 (four 60-minute slots). Replaced in admin (Phase 5).
+ */
+export const AVAILABILITY_SEED = [0, 1, 2, 3, 4].map((weekday) => ({
+  weekday,
+  startMinute: 17 * 60,
+  endMinute: 21 * 60,
+}));
