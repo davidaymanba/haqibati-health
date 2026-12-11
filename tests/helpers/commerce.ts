@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { db } from "@/db";
-import { categories, productFiles, products } from "@/db/schema";
+import { categories, orderItems, productFiles, products } from "@/db/schema";
 import type { OrderLineInput } from "@/lib/commerce/orders";
 import { signHmac, processedHmacString } from "@/lib/paymob/hmac";
 
@@ -59,7 +59,8 @@ export function uniqueEmail(prefix = "buyer") {
   return `${prefix}-${crypto.randomUUID().slice(0, 8)}@example.test`;
 }
 
-let txnCounter = 900_000;
+/** Transaction ids are random: event idempotency keys must not collide across test files. */
+const txnId = () => 100_000_000 + Math.floor(Math.random() * 1_000_000_000);
 
 /** A Paymob transaction processed callback for an order, signed with the test HMAC secret. */
 export function paymobCallback(
@@ -75,7 +76,7 @@ export function paymobCallback(
   }> = {},
 ) {
   const obj = {
-    id: overrides.id ?? ++txnCounter,
+    id: overrides.id ?? txnId(),
     pending: overrides.pending ?? false,
     amount_cents: overrides.amount_cents ?? order.total,
     success: overrides.success ?? true,
@@ -88,7 +89,7 @@ export function paymobCallback(
     integration_id: 111,
     profile_id: 1,
     has_parent_transaction: false,
-    order: { id: 555_000 + txnCounter, merchant_order_id: order.id },
+    order: { id: txnId(), merchant_order_id: order.id },
     created_at: "2026-12-11T15:00:00.000000+03:00",
     currency: overrides.currency ?? "SAR",
     error_occured: false,
@@ -97,4 +98,17 @@ export function paymobCallback(
   };
   const hmac = signHmac(processedHmacString(obj), process.env.PAYMOB_HMAC_SECRET!);
   return { body: { type: "TRANSACTION", obj }, hmac };
+}
+
+/** Removes this file's fixture products and category (other suites count the catalogue). */
+export async function cleanupFixtures() {
+  const [category] = await db.select().from(categories).where(eq(categories.slug, "test-commerce"));
+  if (!category) return;
+  const ids = (await db.select({ id: products.id }).from(products).where(eq(products.categoryId, category.id))).map((p) => p.id);
+  if (ids.length > 0) {
+    await db.update(orderItems).set({ productId: null }).where(inArray(orderItems.productId, ids));
+    await db.delete(products).where(inArray(products.id, ids));
+  }
+  await db.delete(categories).where(eq(categories.id, category.id));
+  categoryId = undefined;
 }

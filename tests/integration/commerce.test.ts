@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { db } from "@/db";
 import {
@@ -18,7 +18,7 @@ import { deliverOutbox } from "@/lib/email/outbox";
 import { testOutbox } from "@/lib/email/send";
 import { handleProcessedCallback } from "@/lib/paymob/webhook";
 
-import { makeProduct, paymobCallback, uniqueEmail } from "../helpers/commerce";
+import { cleanupFixtures, makeProduct, paymobCallback, uniqueEmail } from "../helpers/commerce";
 
 const SECRET = process.env.PAYMOB_HMAC_SECRET!;
 
@@ -45,6 +45,8 @@ async function orderRow(id: string) {
 async function grantsOf(email: string) {
   return db.select().from(downloadGrants).where(eq(downloadGrants.email, email));
 }
+
+afterAll(cleanupFixtures);
 
 beforeEach(() => {
   testOutbox.length = 0;
