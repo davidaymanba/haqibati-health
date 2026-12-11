@@ -191,7 +191,8 @@
     "account": "My account",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "cartCount": "Cart {count}"
   },
   "Footer": {
     "label": "Site footer",
@@ -327,7 +328,8 @@
     "accreditation": "The content is prepared in line with {org} guidelines. {brand} is not affiliated with, or endorsed by, {org}.",
     "certificates": "This product does not grant a certificate. Certificates are issued only by accredited training centers after the official course.",
     "practice": "Practice material written by Ali Aldakheel for preparation. These are not official exam questions and do not guarantee a pass.",
-    "metaFallback": "{title}: from {category} at {brand}."
+    "metaFallback": "{title}: from {category} at {brand}.",
+    "getFree": "Get it free"
   },
   "Bag": {
     "title": "What's in the kit?",
@@ -469,5 +471,18 @@
     "cta": "Try the rhythm exercise",
     "eyebrow": "CPR rhythm exercise",
     "unit": "compressions per minute"
+  },
+  "Cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty.",
+    "browse": "Browse the shop",
+    "continue": "Continue shopping",
+    "checkout": "Checkout",
+    "remove": "Remove {title} from the cart",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "discountWithCode": "Discount ({code})",
+    "total": "Total",
+    "free": "Free"
   }
 }

@@ -1,10 +1,11 @@
-import { ShoppingBag, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Link } from "@/i18n/navigation";
 import { MAIN_NAV } from "@/lib/site/nav";
 
+import { CartLink, CartLinkFallback } from "./commerce/cart-link";
 import { LocaleSwitcher } from "./locale-switcher";
 import { BRAND } from "@/lib/brand";
 
@@ -44,9 +45,9 @@ export async function SiteHeader() {
           <Suspense>
             <LocaleSwitcher />
           </Suspense>
-          <Link href="/cart" aria-label={nav("cart")} className={iconLink}>
-            <ShoppingBag aria-hidden="true" className="size-5" />
-          </Link>
+          <Suspense fallback={<CartLinkFallback />}>
+            <CartLink />
+          </Suspense>
           {/* Below sm the account link lives in the mobile menu, so the header fits 320px. */}
           <Link href="/account" aria-label={nav("account")} className={`${iconLink} max-sm:hidden`}>
             <UserRound aria-hidden="true" className="size-5" />
