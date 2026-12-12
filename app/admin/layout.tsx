@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
+import { THEME_SCRIPT } from "@/components/admin/ui/theme";
+import { ToastProvider } from "@/components/admin/ui/toast";
 import { BRAND } from "@/lib/brand";
 import { fontVariables } from "@/lib/fonts";
 
@@ -22,10 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AdminRootLayout({ children }: LayoutProps<"/admin">) {
   const messages = await getMessages({ locale: LOCALE });
   return (
-    <html lang={LOCALE} dir="rtl" className={fontVariables}>
+    // suppressHydrationWarning: THEME_SCRIPT sets data-theme on <html> before React hydrates.
+    <html lang={LOCALE} dir="rtl" className={fontVariables} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-dvh bg-background font-arabic text-foreground">
         <NextIntlClientProvider locale={LOCALE} messages={messages} timeZone="Asia/Riyadh">
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </NextIntlClientProvider>
       </body>
     </html>

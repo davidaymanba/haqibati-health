@@ -23,6 +23,35 @@
   color-scheme: dark;
 }
 
+/* Admin light theme (§3.5). The admin layout sets data-theme on <html>; the public site never
+   does. "system" follows the OS. Contrast of every pair checked against WCAG AA. */
+html[data-theme="light"] {
+  --bg: #f7f7f6;
+  --surface: #ffffff;
+  --surface-2: #efefed;
+  --text: #18181b;
+  --text-muted: #5b5b63;
+  --vital-green: #0b7a50;
+  --warn-amber: #9a5b00;
+  --pulse-red: #c1272b;
+  --line: rgb(0 0 0 / 0.1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  html[data-theme="system"] {
+    --bg: #f7f7f6;
+    --surface: #ffffff;
+    --surface-2: #efefed;
+    --text: #18181b;
+    --text-muted: #5b5b63;
+    --vital-green: #0b7a50;
+    --warn-amber: #9a5b00;
+    --pulse-red: #c1272b;
+    --line: rgb(0 0 0 / 0.1);
+    color-scheme: light;
+  }
+}
+
 /* Map tokens to Tailwind utilities: bg-background, text-muted, border-line, text-pulse-red … */
 @theme inline {
   --color-background: var(--bg);
