@@ -150,7 +150,7 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
-/** Western digits for admin figures: tables are scanned, not read (owner digit rule covers prose). */
+/** Codes, slugs, order numbers and emails: LTR, monospace. Money still goes through formatSar. */
 export function Mono({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <span dir="ltr" className={cx("font-mono tabular-nums", className)}>

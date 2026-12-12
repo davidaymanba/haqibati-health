@@ -292,6 +292,63 @@
         "order": "طلب",
         "customer": "عميل"
       }
+    },
+    "orderStatus": {
+      "paid": "مدفوع",
+      "pending": "بانتظار الدفع",
+      "failed": "فشل",
+      "refunded": "مسترد",
+      "cancelled": "ملغى"
+    },
+    "productStatus": {
+      "draft": "مسودة",
+      "published": "منشور",
+      "archived": "مؤرشف"
+    },
+    "bookingStatus": {
+      "pending": "بانتظار الدفع",
+      "confirmed": "مؤكد",
+      "done": "تمّ",
+      "no_show": "لم يحضر",
+      "cancelled": "ملغى"
+    },
+    "overview": {
+      "subtitle": "الإيرادات المدفوعة فقط، بتوقيت الرياض.",
+      "today": "إيراد اليوم",
+      "week": "آخر ٧ أيام",
+      "month": "آخر ٣٠ يومًا",
+      "allTime": "الإجمالي",
+      "ordersMonth": "طلبات مدفوعة (٣٠ يومًا)",
+      "ordersAll": "كل الطلبات المدفوعة",
+      "conversion": "من المجاني إلى المدفوع",
+      "conversionHint": "من أخذوا منتجًا مجانيًا ثم اشتروا",
+      "noPrevious": "لا توجد بيانات للفترة السابقة",
+      "vsPrevious": "{change} عن الـ٣٠ يومًا السابقة",
+      "pulseTitle": "نبض المتجر — آخر ٣٠ يومًا",
+      "chartLabel": "إيرادات آخر ٣٠ يومًا، كل نبضة يوم. الحالة: {status}",
+      "status": {
+        "healthy": "مستقر",
+        "weak": "هبوط طفيف",
+        "critical": "هبوط حاد"
+      },
+      "showTable": "عرض الأرقام",
+      "tableCaption": "الإيراد اليومي",
+      "day": "اليوم",
+      "revenue": "الإيراد",
+      "topProducts": "الأكثر مبيعًا (٣٠ يومًا)",
+      "sold": "{n} مبيعات",
+      "noSales": "لا مبيعات بعد",
+      "recentOrders": "آخر الطلبات",
+      "viewAll": "عرض الكل",
+      "noOrders": "لا طلبات بعد",
+      "upcomingBookings": "الاستشارات القادمة",
+      "noBookings": "لا استشارات قادمة",
+      "noMeetingLink": "بلا رابط اجتماع",
+      "published": "منتجات منشورة",
+      "drafts": "مسودات",
+      "missingTranslation": "ترجمة إنجليزية ناقصة",
+      "withoutFiles": "مدفوعة بلا ملفات",
+      "withoutFilesHint": "المشتري لن يجد ما يحمّله"
     }
   },
   "Lab": {
