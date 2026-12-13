@@ -24,12 +24,23 @@ export async function releaseExpiredHolds(now = new Date(), ex: Executor = db): 
   );
 }
 
-async function schedule(now: Date) {
+/** The schedule's slot starts from `now`. Admin passes `minNoticeHours: 0` (e.g. reschedule). */
+export async function schedule(
+  now: Date,
+  options: { minNoticeHours?: number; days?: number; ex?: Executor } = {},
+) {
+  const ex = options.ex ?? db;
   const [rules, blocked] = await Promise.all([
-    db.select().from(availabilityRules),
-    db.select({ day: blockedDates.day }).from(blockedDates),
+    ex.select().from(availabilityRules),
+    ex.select({ day: blockedDates.day }).from(blockedDates),
   ]);
-  return generateSlotStarts({ rules, blockedDays: new Set(blocked.map((b) => b.day)), now });
+  return generateSlotStarts({
+    rules,
+    blockedDays: new Set(blocked.map((b) => b.day)),
+    now,
+    minNoticeHours: options.minNoticeHours,
+    days: options.days,
+  });
 }
 
 /** Bookable slot starts: the schedule minus slots that are held (unexpired), booked or blocked. */
@@ -132,4 +143,82 @@ export async function releaseHold(slotId: string, token: string): Promise<void> 
         eq(consultationSlots.holdToken, token),
       ),
     );
+}
+
+/**
+ * Admin: books the slot at `startsAt` directly (reschedule). Same compare-and-set as a hold:
+ * succeeds only if the slot is open or its hold expired. Returns the slot id, or null if taken.
+ */
+export async function bookSlotAt(ex: Executor, startsAt: Date, now = new Date()) {
+  await ex
+    .insert(consultationSlots)
+    .ignore()
+    .values({ startsAt, endsAt: new Date(startsAt.getTime() + SLOT_MINUTES * 60_000) });
+  const booked = affectedRows(
+    await ex
+      .update(consultationSlots)
+      .set({ status: "booked", holdToken: null, holdExpiresAt: null })
+      .where(
+        and(
+          eq(consultationSlots.startsAt, startsAt),
+          or(
+            eq(consultationSlots.status, "open"),
+            and(eq(consultationSlots.status, "held"), lt(consultationSlots.holdExpiresAt, now)),
+          ),
+        ),
+      ),
+  );
+  if (booked === 0) return null;
+  const [slot] = await ex
+    .select({ id: consultationSlots.id })
+    .from(consultationSlots)
+    .where(eq(consultationSlots.startsAt, startsAt))
+    .limit(1);
+  return slot!.id;
+}
+
+/** Admin: closes one time (open or expired hold → blocked). False if it is taken. */
+export async function blockSlotAt(ex: Executor, startsAt: Date, now = new Date()) {
+  await ex
+    .insert(consultationSlots)
+    .ignore()
+    .values({ startsAt, endsAt: new Date(startsAt.getTime() + SLOT_MINUTES * 60_000) });
+  return (
+    affectedRows(
+      await ex
+        .update(consultationSlots)
+        .set({ status: "blocked", holdToken: null, holdExpiresAt: null })
+        .where(
+          and(
+            eq(consultationSlots.startsAt, startsAt),
+            or(
+              eq(consultationSlots.status, "open"),
+              and(eq(consultationSlots.status, "held"), lt(consultationSlots.holdExpiresAt, now)),
+            ),
+          ),
+        ),
+    ) === 1
+  );
+}
+
+/** Admin: reopens a blocked time. */
+export async function unblockSlotAt(ex: Executor, startsAt: Date) {
+  return (
+    affectedRows(
+      await ex
+        .update(consultationSlots)
+        .set({ status: "open" })
+        .where(
+          and(eq(consultationSlots.startsAt, startsAt), eq(consultationSlots.status, "blocked")),
+        ),
+    ) === 1
+  );
+}
+
+/** Frees a booked slot (the booking moved or was cancelled). */
+export async function freeBookedSlot(ex: Executor, slotId: string) {
+  await ex
+    .update(consultationSlots)
+    .set({ status: "open" })
+    .where(and(eq(consultationSlots.id, slotId), eq(consultationSlots.status, "booked")));
 }

@@ -163,15 +163,13 @@ describe("grants", () => {
     await signInAs("owner");
     await markPaidAction({ id: orderId, reason: "دفع خارج الموقع" });
     expect(await grantsOf(orderId)).toHaveLength(0);
-    await db
-      .insert(productFiles)
-      .values({
-        productId: kit.productId,
-        r2Key: `test/${crypto.randomUUID()}/late.pdf`,
-        filename: "late.pdf",
-        size: 10,
-        mime: "application/pdf",
-      });
+    await db.insert(productFiles).values({
+      productId: kit.productId,
+      r2Key: `test/${crypto.randomUUID()}/late.pdf`,
+      filename: "late.pdf",
+      size: 10,
+      mime: "application/pdf",
+    });
     expect(await regenerateGrantsAction({ id: orderId })).toEqual({ ok: true, data: { added: 1 } });
     expect(await regenerateGrantsAction({ id: orderId })).toEqual({ ok: true, data: { added: 0 } });
   });

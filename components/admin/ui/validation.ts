@@ -19,6 +19,10 @@ const KNOWN = new Set([
   "range",
   "path",
   "consent",
+  "time",
+  "rangeTooShort",
+  "overlap",
+  "httpsUrl",
 ]);
 
 export function useValidationMessage() {

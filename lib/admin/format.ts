@@ -48,3 +48,39 @@ export function formatPercent(ratio: number, signed = false): string {
     signDisplay: signed ? "exceptZero" : "auto",
   }).format(ratio);
 }
+
+/** "٧:٠٠ م" (Riyadh). */
+export function formatTimeOfDay(at: Date): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    timeZone: TIME_ZONE,
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(at);
+}
+
+/** "YYYY-MM-DD" → "الأحد ١٤ ديسمبر". */
+export function formatDayLong(day: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/** "YYYY-MM-DD" → "ديسمبر ٢٠٢٦". */
+export function formatMonthYear(day: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    timeZone: "UTC",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${day}T00:00:00Z`));
+}
+
+/** Weekday name for 0 = Sunday … 6 = Saturday. */
+export function weekdayName(weekday: number, width: "long" | "short" = "long"): string {
+  // 2026-12-13 is a Sunday.
+  return new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", weekday: width }).format(
+    new Date(Date.UTC(2026, 11, 13 + weekday)),
+  );
+}
