@@ -120,6 +120,36 @@ Work phase by phase (§14): plan mode at the start of each phase, wait for appro
 - Videos (`lib/commerce/videos.ts`): YouTube unlisted (nocookie) and Bunny embeds, shown only in `/account/videos`. The Phase 7 CSP needs `frame-src` for youtube-nocookie and Bunny.
 - e2e (`tests/e2e/commerce.spec.ts`) runs against RustFS and a Paymob mock (`paymob-mock.mjs` on :3998), signing webhooks with the test HMAC secret. With real sandbox keys in `.env.local` it uses real Paymob. Emails are checked in Mailpit (:8025).
 
+## Admin (Phase 5)
+
+- Layout: `app/admin/(auth)/` (login, 2FA, invite) and `app/admin/(panel)/` (sidebar by role, top bar with ⌘K). Arabic and RTL only: `getTranslations({ locale: "ar", namespace: "Admin" })`. Admin strings live only in `messages/ar.json` under `Admin`.
+- **Every mutation** is `adminAction(permission, schema, handler)` (`lib/admin/action.ts`): `assertStaff` → Zod → handler → `{ ok, data } | { ok: false, error, fieldErrors }`.
+  - Handlers live in `lib/admin/*.ts` and throw `AdminError(code, fieldErrors)`.
+  - They write `audit(tx, ctx, { action, entity, entityId, diff, reason })` in the same transaction. Never put passwords or tokens in a diff.
+  - Server actions refresh with `updateTag`, route handlers with `revalidateTag(tag, "max")`.
+  - Client components call them through `useAdminAction` (pending, field errors, toast). Validation messages come from `useValidationMessage`, and every new error code must be added to its `KNOWN` set.
+- Queries (`lib/admin/queries/*`) call `connection()` first. Flags based on "now" (expired coupons, expired invites) are computed there: the React Compiler lint forbids `Date.now()` during render.
+- Admin digits and dates: `lib/admin/format.ts` (Arabic-Indic, Riyadh time).
+- **Unsaved changes:** every editor calls `useUnsavedChanges(dirty)` or `useDirtyValue(value)` (`components/admin/ui/unsaved.tsx`). This covers reload, in-app links (`LeaveGuard`), the palette, and `<Dialog>` close or Escape. Call `markSaved()` after a successful save.
+- **Uploads:** `PUT /api/admin/upload` streams to S3/R2 (magic-byte check, 500 MB limit, versioned). Server actions can't take large bodies.
+  - Public images live under `public/` in the same bucket and are served by `/api/media/…`.
+  - Phase 7 Nginx: `client_max_body_size 500m` (and a long timeout) on `/api/admin/upload` only.
+- Draft preview: `/api/admin/preview?slug=` turns on Draft Mode for staff.
+- Exports: `/api/admin/export?kind=` (CSV, formula-injection safe). Palette search: `/api/admin/search` (results scoped by permission).
+- The admin theme (light, dark or system) lives in localStorage. `THEME_SCRIPT` sets `data-theme` before paint, so the Phase 7 CSP needs its hash.
+- **Team:** owners invite by email (`staff_invites`).
+  - Only the SHA-256 hash of the token is stored. The link is single-use and expires after 48h (`/admin/invite/[token]`, public in `proxy.ts`).
+  - The invitee sets a password, then 2FA is enforced at first sign-in.
+  - Role changes and suspension (Better Auth `banned`) delete the person's sessions.
+  - The last active owner can't be demoted or suspended.
+- Refunds are **record-only** (owner decision): the real refund happens in the Paymob dashboard. "Mark refunded" and the webhook revoke downloads. "Mark paid" goes through `fulfillOrder`.
+- Redirects edited in admin reach `proxy.ts` within its 60s cache (`REDIRECTS_TTL_MS`), per process.
+- The email sender name and address come only from `EMAIL_FROM` (env). Settings shows it read-only, and the Paymob mode the same way.
+- e2e (`tests/e2e/admin.spec.ts`):
+  - Real staff sign-in (password + TOTP) with the accounts from `tests/e2e/staff.ts` (writes the git-ignored `tests/e2e/.staff.json`). Without that file the spec is skipped.
+  - It creates `e2e-admin-*` products, which are deleted after the run. Orders it creates stay in the dev DB, like the commerce spec's.
+  - Shared checkout and Mailpit helpers are in `tests/e2e/shop.ts`.
+
 ## Rules
 
 - **No hard-coded user-facing strings.** Everything goes through `messages/{ar,en}.json`. Every user-facing DB field is bilingual.

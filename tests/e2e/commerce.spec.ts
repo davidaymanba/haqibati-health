@@ -1,10 +1,23 @@
-import { type APIRequestContext, expect, type Locator, type Page, test } from "@playwright/test";
+import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
 import mysql from "mysql2/promise";
 
 import { processedHmacString, responseHmacString, signHmac } from "@/lib/paymob/hmac";
 
-import { HMAC_SECRET, MOCK_PORT, REAL_PAYMOB } from "./commerce-env";
+import { HMAC_SECRET } from "./commerce-env";
 import { skipIntro } from "./helpers";
+import {
+  AR,
+  db,
+  EN,
+  expectPaymobCheckout,
+  fillCheckout,
+  freshIp,
+  latestOrder,
+  signInByEmail,
+  uniqueEmail,
+  visible,
+  waitForMail,
+} from "./shop";
 
 /**
  * §14 Phase 4 "done when": buy a kit, a free item and a consultation; downloads work and
@@ -12,44 +25,6 @@ import { skipIntro } from "./helpers";
  * a signed webhook, then the signed browser return — exactly as Paymob sends them. With real
  * sandbox keys in .env.local the intention is created on Paymob's sandbox; without, on a mock.
  */
-
-const MAILPIT = "http://localhost:8025";
-
-/**
- * Request-time sections stream in: for a moment the hidden streamed copy and the rendered one
- * are both in the DOM (plus React Activity copies), so form fields are matched when visible.
- */
-function visible(locator: Locator) {
-  return locator.locator("visible=true");
-}
-
-function db() {
-  return mysql.createConnection({ uri: process.env.DATABASE_URL!, timezone: "Z" });
-}
-
-function uniqueEmail(prefix: string) {
-  return `e2e-${prefix}-${crypto.randomUUID().slice(0, 8)}@example.test`;
-}
-
-/** Each test looks like a different visitor to the rate limiter. */
-async function freshIp(page: Page) {
-  await page.context().setExtraHTTPHeaders({
-    "x-forwarded-for": `203.0.113.${Math.floor(Math.random() * 250) + 1}`,
-  });
-}
-
-async function latestOrder(email: string) {
-  const conn = await db();
-  try {
-    const [rows] = await conn.query<mysql.RowDataPacket[]>(
-      "SELECT id, number, total, status FROM orders WHERE email = ? ORDER BY created_at DESC LIMIT 1",
-      [email],
-    );
-    return rows[0] as { id: string; number: string; total: number; status: string };
-  } finally {
-    await conn.end();
-  }
-}
 
 /** Plays Paymob: the processed callback (server → server), then the response redirect (browser). */
 async function completePayment(
@@ -98,61 +73,6 @@ async function completePayment(
     `/api/paymob/return?ref=${order.id}&lang=${page.url().includes("/en/") ? "en" : "ar"}&${query}`,
   );
   return order;
-}
-
-/** Waits until checkout hands the browser to Paymob (sandbox or mock) and checks the URL. */
-async function expectPaymobCheckout(page: Page) {
-  const host = REAL_PAYMOB ? "ksa.checkout.paymob.com" : `127.0.0.1:${MOCK_PORT}`;
-  await page.waitForURL((url) => url.host === host, { timeout: 20_000 });
-  const url = new URL(page.url());
-  expect(url.searchParams.get("clientSecret")).toBeTruthy();
-  expect(url.searchParams.get("publicKey")).toBeTruthy();
-  await page.goBack(); // the "return" lands on our site anyway; keep the page on our origin
-}
-
-type MailSummary = { ID: string; Subject: string; Attachments: number };
-
-async function waitForMail(request: APIRequestContext, to: string, subject: RegExp) {
-  let found: MailSummary | undefined;
-  await expect
-    .poll(
-      async () => {
-        const res = await request.get(
-          `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`,
-        );
-        const { messages } = (await res.json()) as { messages: MailSummary[] };
-        found = messages.find((m) => subject.test(m.Subject));
-        return Boolean(found);
-      },
-      { timeout: 20_000 },
-    )
-    .toBe(true);
-  return found!;
-}
-
-async function fillCheckout(
-  page: Page,
-  email: string,
-  labels: { name: RegExp; email: RegExp; phone: RegExp },
-) {
-  await visible(page.getByLabel(labels.name)).fill("E2E Buyer");
-  await visible(page.getByLabel(labels.email)).fill(email);
-  await visible(page.getByLabel(labels.phone)).fill("0554889296");
-}
-
-const AR = { name: /الاسم الكامل/, email: /البريد الإلكتروني/, phone: /رقم الجوال/ };
-const EN = { name: /Full name/, email: /^Email$/, phone: /Mobile number/ };
-
-/** Signs a customer in with a magic link read from Mailpit. */
-async function signInByEmail(page: Page, request: APIRequestContext, email: string, next: string) {
-  await page.goto(`/ar/auth/sign-in?next=${next}&email=${encodeURIComponent(email)}`);
-  await page.getByRole("button", { name: "أرسل لي رابط الدخول" }).click();
-  await page.waitForURL(/check-email/);
-  const mail = await waitForMail(request, email, /رابط الدخول/);
-  const full = await (await request.get(`${MAILPIT}/api/v1/message/${mail.ID}`)).json();
-  const link = /https?:\/\/[^\s"<>]+magic-link\/verify[^\s"<>]+/.exec(full.Text as string)?.[0];
-  expect(link).toBeTruthy();
-  await page.goto(link!.replace(/&amp;/g, "&"));
 }
 
 test.describe("commerce", () => {
