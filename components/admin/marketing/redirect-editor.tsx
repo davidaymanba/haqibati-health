@@ -13,6 +13,7 @@ import { Button } from "../ui/primitives";
 import { useToast } from "../ui/toast";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useDirtyValue } from "../ui/unsaved";
 
 type Values = { id?: string; fromPath: string; toPath: string; code: number };
 
@@ -22,6 +23,7 @@ function RedirectForm({ initial, onDone }: { initial: Values; onDone: () => void
   const msg = useValidationMessage();
   const save = useAdminAction(saveRedirectAction);
   const [v, setV] = useState(initial);
+  useDirtyValue(v); // closing the dialog asks before discarding
   return (
     <form
       className="space-y-4"

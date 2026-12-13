@@ -33,6 +33,7 @@ import { Badge, Button } from "../ui/primitives";
 import { Tabs } from "../ui/tabs";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useUnsavedChanges } from "../ui/unsaved";
 import { FilesPanel, type FileRow } from "./files-panel";
 import { ContentsEditor, FaqsEditor, VideosEditor, type ListData } from "./list-editors";
 
@@ -161,13 +162,8 @@ export function ProductEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribe once; persist reads live form state
   }, []);
 
-  // Warn before leaving with unsaved changes.
-  useEffect(() => {
-    if (!formState.isDirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, [formState.isDirty]);
+  // Warn before leaving with unsaved changes (reload, links, palette).
+  useUnsavedChanges(formState.isDirty);
 
   const missingEn = !watch("titleEn");
   const typeOptions = PRODUCT_TYPES.map((v) => ({ value: v, label: t(`productType.${v}`) }));

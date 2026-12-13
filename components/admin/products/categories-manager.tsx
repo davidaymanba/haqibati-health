@@ -23,6 +23,7 @@ import { Bilingual, SelectField, TextField } from "../ui/fields";
 import { Badge, Button, Mono } from "../ui/primitives";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useUnsavedChanges } from "../ui/unsaved";
 
 export type CategoryRow = {
   id: string;
@@ -45,6 +46,7 @@ export function CategoriesManager({ initial }: { initial: CategoryRow[] }) {
   const reorder = useAdminAction(reorderCategoriesAction);
   const remove = useAdminAction(deleteCategoryAction);
   const [dirtyOrder, setDirtyOrder] = useState(false);
+  useUnsavedChanges(dirtyOrder);
 
   return (
     <div className="space-y-4">
@@ -158,6 +160,7 @@ function CategoryForm({ category, onDone }: { category: CategoryRow | null; onDo
       family: category?.family ?? "aha",
     },
   });
+  useUnsavedChanges(formState.isDirty);
   const e = formState.errors;
   return (
     <form

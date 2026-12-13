@@ -2,7 +2,9 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+
+import { UnsavedScopeProvider } from "./unsaved";
 
 /**
  * Modal on the native <dialog>: focus trap, Escape and inert background come from the browser.
@@ -22,6 +24,12 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useTranslations("Admin");
+  // Editors inside register here when dirty: closing then asks before discarding.
+  const [scope] = useState(() => new Set<symbol>());
+  const requestClose = () => {
+    if (scope.size > 0 && !window.confirm(t("unsavedLeave"))) return;
+    onClose();
+  };
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -32,6 +40,11 @@ export function Dialog({
     <dialog
       ref={ref}
       onClose={onClose}
+      onCancel={(e) => {
+        // Escape: keep the dialog open, then close through the same check as ✕.
+        e.preventDefault();
+        requestClose();
+      }}
       aria-labelledby="admin-dialog-title"
       className={`m-auto w-[calc(100%-2rem)] rounded-lg border border-line bg-surface p-0 text-foreground backdrop:bg-black/60 ${wide ? "max-w-3xl" : "max-w-lg"}`}
     >
@@ -43,14 +56,16 @@ export function Dialog({
             </h2>
             <button
               type="button"
-              onClick={onClose}
+              onClick={requestClose}
               aria-label={t("close")}
               className="rounded p-1 text-muted hover:text-foreground"
             >
               <X aria-hidden className="size-4" />
             </button>
           </div>
-          <div className="max-h-[75dvh] overflow-y-auto p-5">{children}</div>
+          <div className="max-h-[75dvh] overflow-y-auto p-5">
+            <UnsavedScopeProvider scope={scope}>{children}</UnsavedScopeProvider>
+          </div>
         </div>
       ) : null}
     </dialog>

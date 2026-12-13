@@ -20,6 +20,7 @@ import { Bilingual, TextArea, TextField } from "../ui/fields";
 import { Badge, Button } from "../ui/primitives";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useDirtyValue, useUnsavedChanges } from "../ui/unsaved";
 
 export type QuizRow = {
   id: string;
@@ -55,6 +56,7 @@ function QuestionForm({ initial, onDone }: { initial: FormValues; onDone: () => 
   const msg = useValidationMessage();
   const save = useAdminAction(saveQuizQuestionAction);
   const [v, setV] = useState(initial);
+  useDirtyValue(v); // closing the dialog asks before discarding
   const err = (k: string) => msg(save.fieldErrors[k]?.[0]);
   const setOption = (i: number, patch: Partial<{ ar: string; en: string }>) =>
     setV({ ...v, options: v.options.map((o, j) => (j === i ? { ...o, ...patch } : o)) });
@@ -216,6 +218,7 @@ export function QuizManager({ rows }: { rows: QuizRow[] }) {
   const router = useRouter();
   const [items, setItems] = useState<Keyed<QuizRow>[]>(() => withKeys(rows));
   const [moved, setMoved] = useState(false);
+  useUnsavedChanges(moved);
   const [editing, setEditing] = useState<FormValues | null>(null);
   const reorder = useAdminAction(reorderQuizAction);
   const status = useAdminAction(setQuizStatusAction);
@@ -274,13 +277,24 @@ export function QuizManager({ rows }: { rows: QuizRow[] }) {
                   <Button
                     variant={item.status === "draft" ? "primary" : "secondary"}
                     className="px-2.5 py-1 text-xs"
-                    pending={status.pending}
-                    onClick={() =>
-                      status.run(
-                        { id: item.id, status: item.status === "draft" ? "published" : "draft" },
-                        { success: t("saved"), onSuccess: () => router.refresh() },
-                      )
-                    }
+                    onClick={() => {
+                      // Optimistic: flip now, revert if the server refuses.
+                      const prev = item.status;
+                      const next = prev === "draft" ? "published" : "draft";
+                      const flip = (to: QuizRow["status"]) =>
+                        setItems((list) =>
+                          list.map((i) => (i.id === item.id ? { ...i, status: to } : i)),
+                        );
+                      flip(next);
+                      void status
+                        .run(
+                          { id: item.id, status: next },
+                          { success: t("saved"), onSuccess: () => router.refresh() },
+                        )
+                        .then((r) => {
+                          if (!r.ok) flip(prev);
+                        });
+                    }}
                   >
                     {item.status === "draft"
                       ? t("content.quiz.publish")

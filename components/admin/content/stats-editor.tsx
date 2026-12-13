@@ -9,6 +9,7 @@ import { type Keyed, SortableList, stripKeys, withKeys } from "../editors/sortab
 import { ListShell, useItemErrors } from "../products/list-editors";
 import { TextField } from "../ui/fields";
 import { useAdminAction } from "../ui/use-admin-action";
+import { useDirtyValue } from "../ui/unsaved";
 
 type Stat = {
   monitorLabel: string;
@@ -22,6 +23,7 @@ type Stat = {
 export function StatsEditor({ initial }: { initial: Stat[] }) {
   const t = useTranslations("Admin");
   const [items, setItems] = useState<Keyed<Stat>[]>(() => withKeys(initial));
+  const { markSaved } = useDirtyValue(items);
   const action = useAdminAction(saveStatsAction);
   const fieldError = useItemErrors(action.fieldErrors);
   const set = (key: string, patch: Partial<Stat>) =>
@@ -40,7 +42,9 @@ export function StatsEditor({ initial }: { initial: Stat[] }) {
           ]),
         ])
       }
-      onSave={() => action.run({ items: stripKeys(items) }, { success: t("saved") })}
+      onSave={() =>
+        action.run({ items: stripKeys(items) }, { success: t("saved"), onSuccess: markSaved })
+      }
     >
       <SortableList
         items={items}

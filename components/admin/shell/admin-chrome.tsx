@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/brand";
 
 import { AdminSignOutButton } from "../sign-out-button";
 import { ThemeToggle } from "../ui/theme";
+import { LeaveGuard } from "../ui/unsaved";
 import { CommandPalette } from "./command-palette";
 import { MobileNav } from "./mobile-nav";
 import { type NavItem, SidebarNav } from "./sidebar-nav";
@@ -36,6 +37,7 @@ export async function AdminTopbar() {
     <>
       <MobileNav items={items} />
       <CommandPalette items={items} role={role} />
+      <LeaveGuard />
       <div className="ms-auto flex items-center gap-3">
         <ThemeToggle />
         <span className="hidden text-sm text-muted sm:inline">

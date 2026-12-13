@@ -17,6 +17,7 @@ import { CheckboxField, SelectField, TextField } from "../ui/fields";
 import { Button } from "../ui/primitives";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useDirtyValue } from "../ui/unsaved";
 
 export type CouponFormValues = Omit<CouponInput, "minTotal"> & { minTotal: string };
 export type ProductOption = { id: string; title: string; archived: boolean };
@@ -48,6 +49,7 @@ function CouponForm({
   const msg = useValidationMessage();
   const save = useAdminAction(saveCouponAction);
   const [v, setV] = useState(initial);
+  useDirtyValue(v); // closing the dialog asks before discarding
   const [scoped, setScoped] = useState(initial.productScope.length > 0);
   const set = <K extends keyof CouponFormValues>(key: K, value: CouponFormValues[K]) =>
     setV((old) => ({ ...old, [key]: value }));
@@ -198,6 +200,12 @@ export function NewCouponButton({
   const t = useTranslations("Admin.coupons");
   const router = useRouter();
   const [open, setOpen] = useState(initialOpen);
+  // ?new=1 (palette action) can arrive while this page is already mounted: open on each arrival.
+  const [seenNew, setSeenNew] = useState(initialOpen);
+  if (initialOpen !== seenNew) {
+    setSeenNew(initialOpen);
+    if (initialOpen) setOpen(true);
+  }
   const close = () => {
     setOpen(false);
     if (initialOpen) router.replace("/admin/coupons");

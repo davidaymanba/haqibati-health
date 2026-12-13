@@ -3,7 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
   addBlockedDateAction,
@@ -15,6 +15,7 @@ import { TextField } from "../ui/fields";
 import { Button } from "../ui/primitives";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useUnsavedChanges } from "../ui/unsaved";
 
 type Rule = { key: string; weekday: number; start: string; end: string; isActive: boolean };
 
@@ -41,12 +42,7 @@ export function AvailabilityEditor({
     initial.map((r) => ({ ...r, key: crypto.randomUUID() })),
   );
   const [dirty, setDirty] = useState(false);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   const update = (key: string, patch: Partial<Rule>) => {
     setRules((list) => list.map((r) => (r.key === key ? { ...r, ...patch } : r)));

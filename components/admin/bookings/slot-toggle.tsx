@@ -2,11 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
 
 import { blockSlotAction, unblockSlotAction } from "@/lib/actions/admin/bookings";
 
 import { Button } from "../ui/primitives";
-import { useAdminAction } from "../ui/use-admin-action";
+import { useToast } from "../ui/toast";
 
 /** Close an open time, or reopen a closed one, from the calendar. */
 export function SlotToggle({
@@ -19,24 +20,37 @@ export function SlotToggle({
   label: string;
 }) {
   const t = useTranslations("Admin.bookings");
+  const tAdmin = useTranslations("Admin");
   const router = useRouter();
-  const block = useAdminAction(blockSlotAction);
-  const unblock = useAdminAction(unblockSlotAction);
-  const action = blocked ? unblock : block;
+  const toast = useToast();
+  const [, startTransition] = useTransition();
+  // Optimistic (§8): the label flips at once; the refresh brings the calendar's colours.
+  const [shown, setShown] = useOptimistic(blocked);
   return (
     <Button
       variant="ghost"
       className="px-2 py-0.5 text-xs"
-      pending={action.pending}
-      aria-label={`${blocked ? t("reopen") : t("close")} ${label}`}
+      aria-label={`${shown ? t("reopen") : t("close")} ${label}`}
       onClick={() =>
-        action.run(
-          { startsAt },
-          { success: blocked ? t("reopened") : t("closed"), onSuccess: () => router.refresh() },
-        )
+        startTransition(async () => {
+          const next = !shown;
+          setShown(next);
+          let result;
+          try {
+            result = await (next ? blockSlotAction : unblockSlotAction)({ startsAt });
+          } catch {
+            result = { ok: false as const, error: "generic" as const };
+          }
+          if (result.ok) {
+            toast("success", next ? t("closed") : t("reopened"));
+            router.refresh();
+          } else {
+            toast("error", tAdmin(`errors.${result.error}`));
+          }
+        })
       }
     >
-      {blocked ? t("reopen") : t("close")}
+      {shown ? t("reopen") : t("close")}
     </Button>
   );
 }

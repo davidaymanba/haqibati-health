@@ -10,6 +10,7 @@ import { type Keyed, SortableList, stripKeys, withKeys } from "../editors/sortab
 import { ListShell, useItemErrors } from "../products/list-editors";
 import { Bilingual, CheckboxField, TextArea, TextField } from "../ui/fields";
 import { useAdminAction } from "../ui/use-admin-action";
+import { useDirtyValue } from "../ui/unsaved";
 
 type Faq = { qAr: string; qEn: string; aAr: string; aEn: string; isPublished: boolean };
 
@@ -22,6 +23,7 @@ export function SiteFaqsEditor({
 }) {
   const t = useTranslations("Admin");
   const [items, setItems] = useState<Keyed<Faq>[]>(() => withKeys(initial));
+  const { markSaved } = useDirtyValue(items);
   const action = useAdminAction(saveSiteFaqsAction);
   const fieldError = useItemErrors(action.fieldErrors);
   const set = (key: string, patch: Partial<Faq>) =>
@@ -38,7 +40,9 @@ export function SiteFaqsEditor({
           ...withKeys<Faq>([{ qAr: "", qEn: "", aAr: "", aEn: "", isPublished: true }]),
         ])
       }
-      onSave={() => action.run({ page, items: stripKeys(items) }, { success: t("saved") })}
+      onSave={() =>
+        action.run({ page, items: stripKeys(items) }, { success: t("saved"), onSuccess: markSaved })
+      }
     >
       <SortableList
         items={items}

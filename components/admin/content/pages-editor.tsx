@@ -12,6 +12,7 @@ import { Bilingual, TextArea, TextField } from "../ui/fields";
 import { Button } from "../ui/primitives";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useDirtyValue } from "../ui/unsaved";
 
 type HeroValues = { eyebrow: string; title: string; body: string };
 const toValues = (v: HeroText | null): HeroValues => ({
@@ -33,6 +34,7 @@ export function HeroEditor({
   const save = useAdminAction(saveHeroAction);
   const [ar, setAr] = useState(toValues(initial.ar));
   const [en, setEn] = useState(toValues(initial.en));
+  const { markSaved } = useDirtyValue({ ar, en });
   const fields = (lang: "ar" | "en") => {
     const v = lang === "ar" ? ar : en;
     const set = lang === "ar" ? setAr : setEn;
@@ -74,7 +76,7 @@ export function HeroEditor({
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        void save.run({ ar, en }, { success: t("saved") });
+        void save.run({ ar, en }, { success: t("saved"), onSuccess: markSaved });
       }}
     >
       <p className="text-sm text-muted">{t("content.hero.hint")}</p>
@@ -99,12 +101,16 @@ export function RichBlockEditor({
   const save = useAdminAction(saveRichBlockAction);
   const [ar, setAr] = useState(initial.ar);
   const [en, setEn] = useState(initial.en);
+  const { markSaved } = useDirtyValue({ ar, en });
   return (
     <form
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
-        void save.run({ key: blockKey, valueAr: ar, valueEn: en }, { success: t("saved") });
+        void save.run(
+          { key: blockKey, valueAr: ar, valueEn: en },
+          { success: t("saved"), onSuccess: markSaved },
+        );
       }}
     >
       <Bilingual

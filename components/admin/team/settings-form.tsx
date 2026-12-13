@@ -11,6 +11,7 @@ import { Bilingual, CheckboxField, FormSection, TextField } from "../ui/fields";
 import { Button } from "../ui/primitives";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useDirtyValue } from "../ui/unsaved";
 
 /** Contact, social and announcement settings. Blank fields hide what depends on them. */
 export function SettingsForm({ initial }: { initial: SettingsFormInput }) {
@@ -18,6 +19,7 @@ export function SettingsForm({ initial }: { initial: SettingsFormInput }) {
   const msg = useValidationMessage();
   const save = useAdminAction(saveSettingsAction);
   const [v, setV] = useState(initial);
+  const { markSaved } = useDirtyValue(v);
   const err = (k: string) => msg(save.fieldErrors[k]?.[0]);
   const a = v.announcement;
   const setA = (patch: Partial<typeof a>) => setV({ ...v, announcement: { ...a, ...patch } });
@@ -26,7 +28,7 @@ export function SettingsForm({ initial }: { initial: SettingsFormInput }) {
       className="space-y-8"
       onSubmit={(e) => {
         e.preventDefault();
-        void save.run(v, { success: t("saved") });
+        void save.run(v, { success: t("saved"), onSuccess: markSaved });
       }}
     >
       <FormSection title={t("settings.contact")}>

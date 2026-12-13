@@ -18,6 +18,7 @@ import { Bilingual, CheckboxField, TextArea, TextField } from "../ui/fields";
 import { Badge, Button } from "../ui/primitives";
 import { useAdminAction } from "../ui/use-admin-action";
 import { useValidationMessage } from "../ui/validation";
+import { useDirtyValue, useUnsavedChanges } from "../ui/unsaved";
 
 export type TestimonialRow = {
   id: string;
@@ -50,6 +51,7 @@ function TestimonialForm({ initial, onDone }: { initial: FormValues; onDone: () 
   const msg = useValidationMessage();
   const save = useAdminAction(saveTestimonialAction);
   const [v, setV] = useState(initial);
+  useDirtyValue(v); // closing the dialog asks before discarding
   const err = (k: string) => msg(save.fieldErrors[k]?.[0]);
   return (
     <form
@@ -152,6 +154,7 @@ export function TestimonialsManager({ rows }: { rows: TestimonialRow[] }) {
   const router = useRouter();
   const [items, setItems] = useState<Keyed<TestimonialRow>[]>(() => withKeys(rows));
   const [moved, setMoved] = useState(false);
+  useUnsavedChanges(moved);
   const [editing, setEditing] = useState<FormValues | null>(null);
   const reorder = useAdminAction(reorderTestimonialsAction);
   const remove = useAdminAction(deleteTestimonialAction);

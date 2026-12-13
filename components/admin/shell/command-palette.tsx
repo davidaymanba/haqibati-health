@@ -10,6 +10,7 @@ import type { Role } from "@/lib/auth/roles";
 import type { SearchHit } from "@/lib/admin/search-types";
 
 import { Dialog } from "../ui/dialog";
+import { useConfirmLeave } from "../ui/unsaved";
 import { NAV_ICONS } from "./nav-icons";
 import type { NavItem } from "./sidebar-nav";
 
@@ -28,6 +29,7 @@ export function CommandPalette({ items, role }: { items: NavItem[]; role: Role }
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
+  const confirmLeave = useConfirmLeave();
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -61,6 +63,7 @@ export function CommandPalette({ items, role }: { items: NavItem[]; role: Role }
   }, [query]);
 
   function go(href: string) {
+    if (!confirmLeave()) return;
     setOpen(false);
     setQuery("");
     router.push(href);
