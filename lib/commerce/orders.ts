@@ -165,7 +165,7 @@ async function ensureCustomer(tx: Tx, email: string, name: string) {
 }
 
 /** The newest version of each file of the products (grants always point at the latest). */
-async function latestFiles(tx: Executor, productIds: string[]) {
+export async function latestFiles(tx: Executor, productIds: string[]) {
   if (productIds.length === 0) return [];
   const rows = await tx
     .select({
@@ -314,28 +314,11 @@ export async function fulfillOrder(
 
   // 6. Emails, queued in this transaction (sent after commit, retried by cron).
   const outboxIds: string[] = [];
-  const title = (i: (typeof items)[number]) =>
-    localized({ titleAr: i.titleAr, titleEn: i.titleEn }, "title", locale);
   outboxIds.push(
     await enqueueEmail(tx, {
       kind: "order_confirmation",
       dedupeKey: `order_confirmation:${orderId}`,
-      message: await orderConfirmationEmail({
-        locale,
-        number: order.number,
-        name: order.name,
-        email: order.email,
-        items: items.map((i) => ({ title: title(i), amount: i.amount })),
-        subtotal: order.subtotal,
-        discount: order.discount,
-        total: order.total,
-        couponCode: order.couponId ? await couponCodeOf(tx, order.couponId) : null,
-        hasDownloads: items.some((i) => i.type === "kit" || i.type === "file" || i.type === "free"),
-        hasVideos: items.some((i) => i.type === "video"),
-        hasService: items.some((i) => i.type === "service"),
-        hasBooking: orderBookings.length > 0,
-        newAccount,
-      }),
+      message: await orderConfirmationMessage(tx, orderId, { newAccount }),
     }),
   );
   for (const b of confirmed) {
@@ -397,6 +380,51 @@ async function couponCodeOf(tx: Executor, couponId: string) {
   return row?.code ?? null;
 }
 
+/** The customer's order confirmation, in the order's language. Also used by admin "resend". */
+export async function orderConfirmationMessage(
+  ex: Executor,
+  orderId: string,
+  options: { newAccount?: boolean } = {},
+) {
+  const [order] = await ex.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+  if (!order) throw new Error(`Order ${orderId} not found`);
+  const locale: Locale = order.locale === "en" ? "en" : "ar";
+  const items = await ex
+    .select({
+      titleAr: orderItems.titleSnapshotAr,
+      titleEn: orderItems.titleSnapshotEn,
+      amount: orderItems.priceSnapshot,
+      type: products.type,
+    })
+    .from(orderItems)
+    .leftJoin(products, eq(products.id, orderItems.productId))
+    .where(eq(orderItems.orderId, orderId));
+  const [booking] = await ex
+    .select({ id: bookings.id })
+    .from(bookings)
+    .where(eq(bookings.orderId, orderId))
+    .limit(1);
+  return orderConfirmationEmail({
+    locale,
+    number: order.number,
+    name: order.name,
+    email: order.email,
+    items: items.map((i) => ({
+      title: localized({ titleAr: i.titleAr, titleEn: i.titleEn }, "title", locale),
+      amount: i.amount,
+    })),
+    subtotal: order.subtotal,
+    discount: order.discount,
+    total: order.total,
+    couponCode: order.couponId ? await couponCodeOf(ex, order.couponId) : null,
+    hasDownloads: items.some((i) => i.type === "kit" || i.type === "file" || i.type === "free"),
+    hasVideos: items.some((i) => i.type === "video"),
+    hasService: items.some((i) => i.type === "service"),
+    hasBooking: Boolean(booking),
+    newAccount: options.newAccount ?? false,
+  });
+}
+
 export function consultationIcs(
   bookingId: string,
   start: Date,
@@ -427,9 +455,46 @@ export async function markOrderFailed(ex: Executor, orderId: string): Promise<vo
 }
 
 /** Refunded in Paymob: access ends (downloads and videos check the order status). */
-export async function markOrderRefunded(ex: Executor, orderId: string): Promise<void> {
-  await ex
-    .update(orders)
-    .set({ status: "refunded" })
-    .where(and(eq(orders.id, orderId), eq(orders.status, "paid")));
+/**
+ * paid → refunded (Paymob refund webhook, or admin "mark as refunded"). Refunding ends access:
+ * download grants expire now, and a consultation is cancelled with its slot reopened.
+ * Returns false when the order was not paid (nothing changes).
+ */
+export async function markOrderRefunded(
+  ex: Executor,
+  orderId: string,
+  now = new Date(),
+): Promise<boolean> {
+  const changed = affectedRows(
+    await ex
+      .update(orders)
+      .set({ status: "refunded" })
+      .where(and(eq(orders.id, orderId), eq(orders.status, "paid"))),
+  );
+  if (changed === 0) return false;
+  const itemIds = (
+    await ex.select({ id: orderItems.id }).from(orderItems).where(eq(orderItems.orderId, orderId))
+  ).map((i) => i.id);
+  if (itemIds.length > 0) {
+    await ex
+      .update(downloadGrants)
+      .set({ expiresAt: now })
+      .where(inArray(downloadGrants.orderItemId, itemIds));
+  }
+  const orderBookings = await ex
+    .select({ id: bookings.id, slotId: bookings.slotId, status: bookings.status })
+    .from(bookings)
+    .where(eq(bookings.orderId, orderId));
+  for (const b of orderBookings) {
+    if (b.status === "confirmed" || b.status === "pending") {
+      await ex.update(bookings).set({ status: "cancelled" }).where(eq(bookings.id, b.id));
+      if (b.status === "confirmed") {
+        await ex
+          .update(consultationSlots)
+          .set({ status: "open" })
+          .where(and(eq(consultationSlots.id, b.slotId), eq(consultationSlots.status, "booked")));
+      }
+    }
+  }
+  return true;
 }

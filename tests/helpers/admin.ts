@@ -13,7 +13,7 @@ import type { Role } from "@/lib/auth/roles";
  *   vi.mock("next/cache", () => adminMocks.cache);
  *   vi.mock("@/lib/auth/auth", () => adminMocks.auth);
  *
- * (vi.mock is hoisted; `adminMocks` comes from vi.hoisted in the test file via `createAdminMocks`.)
+ * Actions that call after() also need next/server mocked: see `serverMock`.
  */
 export type FakeSession = {
   user: { id: string; email: string; name: string; role: string; twoFactorEnabled: boolean };
@@ -56,6 +56,7 @@ export async function cleanupAdminUsers() {
 }
 
 export const revalidated: string[] = [];
+export const magicLinks: unknown[] = [];
 
 export function mockModules() {
   return {
@@ -72,6 +73,22 @@ export function mockModules() {
       cacheTag: vi.fn(),
       refresh: vi.fn(),
     },
-    auth: { auth: { api: { getSession: async () => state.session, signOut: vi.fn() } } },
+    auth: {
+      auth: {
+        api: {
+          getSession: async () => state.session,
+          signOut: vi.fn(),
+          signInMagicLink: async (input: unknown) => {
+            magicLinks.push(input);
+            return { status: true };
+          },
+        },
+      },
+    },
   };
+}
+
+/** next/server with after() run immediately-and-forgotten (no request scope in tests). */
+export async function serverMock(importOriginal: () => Promise<Record<string, unknown>>) {
+  return { ...(await importOriginal()), after: vi.fn(), connection: async () => {} };
 }
