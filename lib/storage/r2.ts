@@ -8,6 +8,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { Upload } from "@aws-sdk/lib-storage";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { env } from "@/lib/env";
@@ -96,5 +97,38 @@ export async function ensureBucket(): Promise<void> {
     await s3().send(new HeadBucketCommand({ Bucket: bucket }));
   } catch {
     await s3().send(new CreateBucketCommand({ Bucket: bucket }));
+  }
+}
+
+/** Streams a body to the bucket as a multipart upload (admin uploads up to 500 MB, never buffered whole). */
+export async function uploadStream(
+  key: string,
+  body: ReadableStream<Uint8Array>,
+  contentType: string,
+): Promise<void> {
+  const { bucket } = config();
+  await new Upload({
+    client: s3(),
+    params: { Bucket: bucket, Key: key, Body: body, ContentType: contentType },
+    queueSize: 2,
+    partSize: 8 * 1024 * 1024,
+  }).done();
+}
+
+/** Reads an object (public images served by /api/media). Null when it does not exist. */
+export async function getObject(key: string) {
+  const { bucket } = config();
+  try {
+    const res = await s3().send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    if (!res.Body) return null;
+    return {
+      body: res.Body.transformToWebStream(),
+      contentType: res.ContentType ?? "application/octet-stream",
+      length: res.ContentLength,
+      etag: res.ETag,
+    };
+  } catch (error) {
+    if ((error as { name?: string }).name === "NoSuchKey") return null;
+    throw error;
   }
 }

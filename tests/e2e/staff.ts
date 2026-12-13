@@ -31,7 +31,10 @@ async function main() {
       body: { email, password: PASSWORD, name: `E2E ${role}` },
     });
     if (signUp.status !== 200) throw new Error(`sign-up ${email}: ${signUp.status}`);
-    await db.update(user).set({ role, emailVerified: true }).where(inArray(user.email, [email]));
+    await db
+      .update(user)
+      .set({ role, emailVerified: true })
+      .where(inArray(user.email, [email]));
     const enable = await browser.request("/two-factor/enable", { body: { password: PASSWORD } });
     const totpURI = String(enable.json?.totpURI ?? "");
     const verify = await browser.request("/two-factor/verify-totp", {

@@ -7,7 +7,7 @@ import { PulseChart } from "@/components/admin/overview/pulse-chart";
 import { OrderStatusBadge } from "@/components/admin/status-badge";
 import { Card, EmptyState, Mono, PageHeader, Skeleton } from "@/components/admin/ui/primitives";
 import { FormAlert } from "@/components/forms/field";
-import { formatDateTime, formatNumber, formatPercent } from "@/lib/admin/format";
+import { formatNumber, formatPercent } from "@/lib/admin/format";
 import {
   catalogHealth,
   ordersThisMonth,

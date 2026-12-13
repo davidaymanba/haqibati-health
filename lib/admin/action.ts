@@ -57,11 +57,7 @@ export function adminAction<S extends z.ZodType, R>(
       const { session, role } = await assertStaff(permission);
       const parsed = schema.safeParse(input);
       if (!parsed.success) {
-        return {
-          ok: false,
-          error: "invalid",
-          fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]>,
-        };
+        return { ok: false, error: "invalid", fieldErrors: fieldErrorsOf(parsed.error) };
       }
       const ctx: AdminContext = {
         userId: session.user.id,
@@ -79,4 +75,14 @@ export function adminAction<S extends z.ZodType, R>(
       return { ok: false, error: "generic" };
     }
   };
+}
+
+/** Zod issues keyed by their full path ("titleAr", "items.2.qAr"), so list rows can show them. */
+export function fieldErrorsOf(error: z.ZodError): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.map(String).join(".") || "_";
+    (out[key] ??= []).push(issue.message);
+  }
+  return out;
 }

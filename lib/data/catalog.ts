@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, like, ne, or, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { draftMode } from "next/headers";
 
 import { db } from "@/db";
 import { categories, productContents, productFaqs, products } from "@/db/schema";
@@ -110,6 +111,9 @@ export async function getProduct(slug: string) {
   "use cache";
   cacheLife("hours");
   cacheTag(TAGS.catalog, TAGS.product(slug));
+  // Staff preview (/api/admin/preview turns Draft Mode on): drafts show too, and Next skips the
+  // cache for this call. The bypass cookie is set only after a staff check.
+  const { isEnabled: preview } = await draftMode();
 
   const [row] = await db
     .select({
@@ -127,7 +131,12 @@ export async function getProduct(slug: string) {
     })
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
-    .where(and(eq(products.slug, slug), eq(products.status, "published")))
+    .where(
+      and(
+        eq(products.slug, slug),
+        preview ? ne(products.status, "archived") : eq(products.status, "published"),
+      ),
+    )
     .limit(1);
   if (!row) return null;
 

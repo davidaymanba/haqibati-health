@@ -13,6 +13,14 @@ import {
 } from "drizzle-orm/mysql-core";
 
 import { createdAt, id, money, ref, updatedAt } from "./_helpers";
+import {
+  CATEGORY_FAMILIES,
+  CONTENT_KINDS,
+  PRODUCT_LEVELS,
+  PRODUCT_STATUSES,
+  PRODUCT_TYPES,
+  VIDEO_PROVIDERS,
+} from "./enums";
 
 /**
  * Bilingual pattern (decided in Phase 1): one column per locale.
@@ -23,28 +31,14 @@ import { createdAt, id, money, ref, updatedAt } from "./_helpers";
 /** Tiptap document stored as JSON (rendered server-side). */
 export type TiptapDoc = { type: "doc"; content?: unknown[] };
 
-export const CATEGORY_FAMILIES = [
-  "aha",
-  "sha",
-  "questions",
-  "video",
-  "consultation",
-  "jadah",
-] as const;
-export const PRODUCT_TYPES = ["kit", "file", "video", "consultation", "service", "free"] as const;
-export const PRODUCT_STATUSES = ["draft", "published", "archived"] as const;
-export const PRODUCT_LEVELS = ["provider", "instructor"] as const;
-export const CONTENT_KINDS = [
-  "slides",
-  "form",
-  "checklist",
-  "template",
-  "record",
-  "guide",
-  "video",
-  "other",
-] as const;
-export const VIDEO_PROVIDERS = ["youtube_unlisted", "bunny", "url"] as const;
+export {
+  CATEGORY_FAMILIES,
+  CONTENT_KINDS,
+  PRODUCT_LEVELS,
+  PRODUCT_STATUSES,
+  PRODUCT_TYPES,
+  VIDEO_PROVIDERS,
+} from "./enums";
 
 export const categories = mysqlTable("categories", {
   id: id(),
