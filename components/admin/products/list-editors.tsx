@@ -31,12 +31,12 @@ type Video = {
 export type ListData = { contents: Content[]; faqs: Faq[]; videos: Video[] };
 
 /** Field errors from the server come back as "items.2.titleAr". */
-function useItemErrors(fieldErrors: Record<string, string[]>) {
+export function useItemErrors(fieldErrors: Record<string, string[]>) {
   const msg = useValidationMessage();
   return (index: number, field: string) => msg(fieldErrors[`items.${index}.${field}`]?.[0]);
 }
 
-function ListShell({
+export function ListShell({
   children,
   onAdd,
   onSave,

@@ -31,6 +31,9 @@ const KNOWN = new Set([
   "target",
   "self",
   "loop",
+  "tooMany",
+  "options",
+  "correct",
 ]);
 
 export function useValidationMessage() {

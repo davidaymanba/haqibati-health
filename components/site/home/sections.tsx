@@ -21,7 +21,7 @@ import { FaqList } from "@/components/site/faq-list";
 import { Section } from "@/components/site/section";
 import { Link } from "@/i18n/navigation";
 import { getHomeProducts } from "@/lib/data/catalog";
-import { getFaqs, getSettings, getTestimonials } from "@/lib/data/content";
+import { getContentBlock, getFaqs, getSettings, getTestimonials } from "@/lib/data/content";
 import { clientMessages } from "@/lib/i18n/client-messages";
 import { localized } from "@/lib/i18n/pick";
 
@@ -36,19 +36,32 @@ function digits(n: number, locale: string) {
   return new Intl.NumberFormat(locale === "ar" ? "ar-u-nu-arab" : "en").format(n);
 }
 
+type HeroOverride = { eyebrow?: string | null; title?: string | null; body?: string | null };
+
 export async function Hero() {
-  const t = await getTranslations("Home.hero");
+  const [t, locale, block] = await Promise.all([
+    getTranslations("Home.hero"),
+    getLocale(),
+    getContentBlock("home.hero"),
+  ]);
+  // The owner may override the hero copy in admin; each empty field keeps the default text.
+  const own = ((locale === "en" ? block?.valueEn : block?.valueAr) ?? {}) as HeroOverride;
+  const text = {
+    eyebrow: own.eyebrow || t("eyebrow"),
+    title: own.title || t("title"),
+    body: own.body || t("body"),
+  };
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <div className="mx-auto max-w-6xl px-6 pt-20 pb-12 sm:pt-28">
-        <p className="font-mono text-xs tracking-widest text-vital-green">{t("eyebrow")}</p>
+        <p className="font-mono text-xs tracking-widest text-vital-green">{text.eyebrow}</p>
         <h1
           id="hero-title"
           className="mt-4 max-w-4xl text-4xl leading-tight font-bold text-balance sm:text-6xl"
         >
-          {t("title")}
+          {text.title}
         </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{t("body")}</p>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{text.body}</p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href="/shop" className={primaryButton}>
             {t("ctaShop")}
