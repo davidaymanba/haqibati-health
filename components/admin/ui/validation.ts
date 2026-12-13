@@ -23,6 +23,14 @@ const KNOWN = new Set([
   "rangeTooShort",
   "overlap",
   "httpsUrl",
+  "code",
+  "percent",
+  "dateOrder",
+  "codeLocked",
+  "reservedPath",
+  "target",
+  "self",
+  "loop",
 ]);
 
 export function useValidationMessage() {
