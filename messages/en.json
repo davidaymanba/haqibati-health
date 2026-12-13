@@ -164,6 +164,13 @@
       "slotTaken": "Warning: the hold expired before the payment arrived, and the slot was booked by another customer. Contact the customer to pick a new time or refund.",
       "addLink": "Add the meeting link in the dashboard to send it to the customer.",
       "cta": "Open the dashboard"
+    },
+    "staffInvite": {
+      "subject": "Invitation to the {brand} admin",
+      "intro": "{inviter} invited you to the {brand} team as “{role}”. Use the button to set your password.",
+      "cta": "Accept invitation",
+      "expiry": "This one-time link is valid until {when} (Riyadh time).",
+      "twoFactor": "After setting your password you will be asked to set up two-factor authentication."
     }
   },
   "Auth": {

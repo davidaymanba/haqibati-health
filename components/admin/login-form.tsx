@@ -20,9 +20,10 @@ type ErrorKey =
   | "invalidCode"
   | "forbidden"
   | "expired"
-  | "codeFormat";
+  | "codeFormat"
+  | "invited";
 
-export function AdminLoginForm({ notice }: { notice?: "forbidden" | "expired" }) {
+export function AdminLoginForm({ notice }: { notice?: "forbidden" | "expired" | "invited" }) {
   const t = useTranslations("Admin");
   const router = useRouter();
   const [alert, setAlert] = useState<string | null>(notice ? t(`errors.${notice}`) : null);

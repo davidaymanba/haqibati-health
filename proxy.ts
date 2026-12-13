@@ -19,7 +19,8 @@ export default async function proxy(request: NextRequest) {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     // Optimistic check only (cookie present). Role, 2FA and expiry are verified
     // server-side by requireStaff() in every admin page and assertStaff() in every action.
-    const isPublic = ADMIN_PUBLIC.includes(pathname.replace(/\/+$/, ""));
+    const path = pathname.replace(/\/+$/, "");
+    const isPublic = ADMIN_PUBLIC.includes(path) || path.startsWith("/admin/invite/");
     if (!isPublic && !getSessionCookie(request)) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }

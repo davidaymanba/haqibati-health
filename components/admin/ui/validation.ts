@@ -34,6 +34,8 @@ const KNOWN = new Set([
   "tooMany",
   "options",
   "correct",
+  "alreadyStaff",
+  "phone",
 ]);
 
 export function useValidationMessage() {

@@ -3,7 +3,12 @@ import { isStaff, parseRole, type Role, STAFF_SESSION_MAX_AGE_MS } from "./roles
 
 /** The subset of a Better Auth session the access rules need. Kept minimal so it is easy to test. */
 export type SessionLike = {
-  user: { id: string; role?: string | null; twoFactorEnabled?: boolean | null };
+  user: {
+    id: string;
+    role?: string | null;
+    twoFactorEnabled?: boolean | null;
+    banned?: boolean | null;
+  };
   session: { createdAt: Date | string };
 };
 
@@ -22,6 +27,8 @@ export function evaluateStaffAccess(
   if (!session) return { ok: false, reason: "unauthenticated" };
   const role = parseRole(session.user.role);
   if (!isStaff(role)) return { ok: false, reason: "not-staff" };
+  // Suspension also deletes sessions; this covers any session created in between.
+  if (session.user.banned) return { ok: false, reason: "not-staff" };
 
   const now = options.now ?? new Date();
   const age = now.getTime() - new Date(session.session.createdAt).getTime();

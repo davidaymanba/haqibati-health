@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { HeartbeatProvider } from "@/components/motion/heartbeat-provider";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { SiteFooter } from "@/components/site/site-footer";
+import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { SiteHeader } from "@/components/site/site-header";
 import { WhatsappButton } from "@/components/site/whatsapp-button";
 import { getDirection, routing } from "@/i18n/routing";
@@ -60,6 +61,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
         <NextIntlClientProvider messages={await clientMessages("Common")}>
           <MotionProvider>
             <HeartbeatProvider>
+              <AnnouncementBar />
               <SiteHeader />
               <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
                 {children}

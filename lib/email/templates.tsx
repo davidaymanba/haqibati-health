@@ -92,6 +92,26 @@ export async function resetPasswordEmail(to: string, url: string, locale: Locale
   );
 }
 
+/** Staff invitation (Arabic, like the admin). The link sets a password; 2FA follows at sign-in. */
+export async function staffInviteEmail(
+  to: string,
+  data: { url: string; role: string; inviter: string; expiresAt: Date },
+) {
+  const t = translator("ar");
+  return build(
+    "ar",
+    to,
+    t("staffInvite.subject", { brand: BRAND.ar }),
+    <>
+      <P>{t("staffInvite.intro", { inviter: data.inviter, brand: BRAND.ar, role: data.role })}</P>
+      <Cta href={data.url}>{t("staffInvite.cta")}</Cta>
+      <P muted>{t("staffInvite.expiry", { when: formatSlot(data.expiresAt, "ar") })}</P>
+      <P muted>{t("staffInvite.twoFactor")}</P>
+      <P muted>{t("ignore")}</P>
+    </>,
+  );
+}
+
 // ── Orders ──────────────────────────────────────────────────────────────────
 
 export type OrderEmailData = {

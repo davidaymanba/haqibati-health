@@ -21,6 +21,19 @@ export const settingsSchema = z.object({
   "contact.whatsapp": e164.optional(),
   "contact.email": z.email().optional(),
   social: z.partialRecord(z.enum(SOCIAL_NETWORKS), z.url()).optional(),
+  /** Site-wide announcement bar (§8 Settings). Shown above the header while set. */
+  announcement: z
+    .object({
+      textAr: z.string().min(1).max(200),
+      textEn: z.string().max(200).nullable().optional(),
+      href: z
+        .string()
+        .max(500)
+        .refine((v) => /^\/[^/]/.test(v) || v === "/" || /^https:\/\/\S+$/.test(v))
+        .nullable()
+        .optional(),
+    })
+    .optional(),
   /** Monitor-style stats on the home page (§3.4). Real numbers only; hidden when empty. */
   stats: z
     .array(

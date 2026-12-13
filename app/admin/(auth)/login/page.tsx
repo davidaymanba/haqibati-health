@@ -12,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function LoginWithNotice({ searchParams }: PageProps<"/admin/login">) {
   const { error } = await searchParams;
-  const notice = error === "forbidden" || error === "expired" ? error : undefined;
+  const notice =
+    error === "forbidden" || error === "expired" || error === "invited" ? error : undefined;
   return <AdminLoginForm notice={notice} />;
 }
 
