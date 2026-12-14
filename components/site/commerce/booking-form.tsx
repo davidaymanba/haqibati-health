@@ -80,7 +80,7 @@ export function BookingForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-8">
-      <fieldset className="space-y-3">
+      <fieldset className="min-w-0 space-y-3">
         <legend className="mb-3 font-semibold">{t("day")}</legend>
         <div className="flex gap-2 overflow-x-auto pb-2">
           {days.map((d) => (

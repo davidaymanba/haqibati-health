@@ -639,5 +639,16 @@
     "timeZone": "Riyadh time (GMT+3)",
     "join": "Join the meeting",
     "linkLater": "You'll receive the meeting link before the session."
+  },
+  "NotFound": {
+    "metaTitle": "Page not found",
+    "eyebrow": "Error 404",
+    "title": "No pulse on this page",
+    "body": "The link is wrong, or the page has moved or been removed. Try one of these:",
+    "readout": "No signal",
+    "home": "Home",
+    "shop": "Browse the shop",
+    "contact": "Contact us",
+    "otherLanguage": "العربية"
   }
 }

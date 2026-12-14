@@ -33,6 +33,31 @@ test("unknown product and legal pages are not found and not indexed", async ({ p
   }
 });
 
+test("unknown URLs get the site's own 404 in their language", async ({ page, baseURL }) => {
+  await skipIntro(page, baseURL as string);
+  const cases = [
+    { url: "/ar/no-such-page", lang: "ar", dir: "rtl", h1: "لا نبض في هذه الصفحة" },
+    { url: "/en/deep/no/such/page", lang: "en", dir: "ltr", h1: "No pulse on this page" },
+    { url: "/ar/shop/no-such-product", lang: "ar", dir: "rtl", h1: "لا نبض في هذه الصفحة" },
+  ];
+  for (const { url, lang, dir, h1 } of cases) {
+    const problems = watchConsole(page);
+    const res = await page.goto(url);
+    if (!url.includes("/shop/")) expect(res?.status()).toBe(404);
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page.locator("html")).toHaveAttribute("dir", dir);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toHaveText(h1);
+    // Inside the site layout: header, footer and a way back home.
+    await expect(page.locator("header").first()).toBeVisible();
+    await expect(page.locator("#main a[href$='/" + lang + "']").first()).toBeVisible();
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+    // The browser logs the document's own 404 status; anything else is a real problem.
+    expect(problems.filter((p) => !/status of 404/.test(p))).toEqual([]);
+  }
+});
+
 test("indexable pages carry canonical + hreflang; utility pages are noindex", async ({ page }) => {
   await page.goto("/en/shop");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/shop$/);
@@ -62,7 +87,14 @@ test("OG images render as PNG", async ({ page, request }) => {
 
 test.describe("small phones (320px)", () => {
   test.use({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
-  for (const url of ["/ar", "/en", "/ar/shop", "/en/shop/bls-instructor-aha", "/ar/contact"]) {
+  for (const url of [
+    "/ar",
+    "/en",
+    "/ar/shop",
+    "/en/shop/bls-instructor-aha",
+    "/ar/contact",
+    "/ar/consultation",
+  ]) {
     test(`no horizontal overflow ${url}`, async ({ page, baseURL }) => {
       await skipIntro(page, baseURL as string);
       await page.goto(url);
